@@ -16,7 +16,7 @@ App web móvil (PWA) para grupos de amigos o familias: planes con tareas y fecha
 Abre la app en el móvil y añade a pantalla de inicio (PWA).
 
 - Repo: https://github.com/giocavallic-lgtm/gruppal
-- App: https://giocavallic-lgtm.github.io/gruppal/
+- App: https://giovaglc.github.io/crewzy/
 
 ## Backend (Supabase)
 
