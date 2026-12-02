@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { supabase } from './lib/supabase';
 import { hasSupabase } from './config';
-import type { AppState, User, Group, GroupMember, Plan, Task, Expense, Bet, BetOption, BetWager, Message, Championship, ChampionshipEvent, ScoringType, Theme } from './types';
+import type { AppState, User, Group, GroupMember, Plan, Task, Expense, Bet, BetOption, BetWager, Message, Championship, ChampionshipEvent, ScoringType, Theme, Meetup, Location } from './types';
 import { pointsForPosition } from './utils';
 
 function uid(): string {
@@ -82,7 +82,7 @@ interface Actions {
   joinGroupByCode: (code: string) => Promise<string>;
 
   // plans
-  createPlan: (groupId: string, title: string, description?: string, date?: number) => Plan;
+  createPlan: (groupId: string, title: string, description?: string, date?: number, location?: Location) => Plan;
   updatePlan: (id: string, patch: Partial<Plan>) => void;
   deletePlan: (id: string) => void;
   addTask: (planId: string, title: string, assigneeId?: string, dueDate?: number) => Task;
@@ -109,6 +109,16 @@ interface Actions {
   addChampionshipEvent: (championshipId: string, name: string, date?: number, tandas?: number) => ChampionshipEvent;
   deleteChampionshipEvent: (championshipId: string, eventId: string) => void;
   setEventResults: (championshipId: string, eventId: string, entries: { userId: string; position?: number; timeMs?: number; tandaTimes?: number[] }[]) => void;
+
+  // meetups
+  createMeetup: (groupId: string, title: string, description?: string, date?: number) => Meetup;
+  updateMeetup: (id: string, patch: Partial<Meetup>) => void;
+  deleteMeetup: (id: string) => void;
+  joinMeetup: (meetupId: string, userId: string) => void;
+  leaveMeetup: (meetupId: string, userId: string) => void;
+  setMeetupLocation: (meetupId: string, location: Location) => void;
+  updateMeetupMemberLocation: (meetupId: string, userId: string, location: Location) => void;
+  updateMeetupMemberTransport: (meetupId: string, userId: string, transportMode: 'walking' | 'car' | 'bus') => void;
 }
 
 export const useStore = create<AppState & Actions>()(
@@ -337,6 +347,7 @@ export const useStore = create<AppState & Actions>()(
         bets: [],
         messages: [],
         championships: [],
+        meetups: [],
         session: null,
         authLoading: cloud,
         mode: cloud ? 'cloud' : 'local',
@@ -447,13 +458,13 @@ export const useStore = create<AppState & Actions>()(
         },
 
         // ----- plans -----
-        createPlan: (groupId, title, description, date) => {
+        createPlan: (groupId, title, description, date, location) => {
           const cu = get().currentUser;
           const id = uid();
-          const p: Plan = { id, groupId, title, description, date, tasks: [], expenses: [], createdAt: Date.now(), createdBy: cu?.id ?? '' };
+          const p: Plan = { id, groupId, title, description, date, location, tasks: [], expenses: [], createdAt: Date.now(), createdBy: cu?.id ?? '' };
           set((s) => ({ plans: [...s.plans, p] }));
           if (cloud && supabase) {
-            supabase.from('plans').insert({ id, group_id: groupId, title, description, date, created_by: cu?.id ?? null }).then(({ error }) => {
+            supabase.from('plans').insert({ id, group_id: groupId, title, description, date, location, created_by: cu?.id ?? null }).then(({ error }) => {
               if (error) { console.error(error); set((s) => ({ plans: s.plans.filter((x) => x.id !== id) })); }
             });
           }
@@ -468,6 +479,7 @@ export const useStore = create<AppState & Actions>()(
             if (patch.title !== undefined) row.title = patch.title;
             if (patch.description !== undefined) row.description = patch.description;
             if (patch.date !== undefined) row.date = patch.date;
+            if (patch.location !== undefined) row.location = patch.location;
             supabase.from('plans').update(row).eq('id', id).then(() => {});
           }
         },
@@ -789,6 +801,127 @@ export const useStore = create<AppState & Actions>()(
                 if (error) console.error(error);
               }
             })();
+          }
+        },
+
+        // ----- meetups -----
+        createMeetup: (groupId, title, description, date) => {
+          const cu = get().currentUser;
+          const id = uid();
+          const m: Meetup = {
+            id,
+            groupId,
+            title,
+            description,
+            date,
+            members: cu ? [{ userId: cu.id, role: 'admin', joinedAt: Date.now() }] : [],
+            createdAt: Date.now(),
+            createdBy: cu?.id ?? '',
+            status: 'open',
+          };
+          set((s) => ({ meetups: [...s.meetups, m] }));
+          if (cloud && supabase) {
+            supabase.from('meetups').insert({
+              id,
+              group_id: groupId,
+              title,
+              description,
+              date,
+              created_by: cu?.id ?? null,
+              status: 'open',
+            }).then(({ error }) => {
+              if (error) {
+                console.error(error);
+                set((s) => ({ meetups: s.meetups.filter((x) => x.id !== id) }));
+              }
+            });
+          }
+          if (cu) awardCoins(cu.id, 5);
+          return m;
+        },
+
+        updateMeetup: (id, patch) => {
+          set((s) => ({ meetups: s.meetups.map((m) => (m.id === id ? { ...m, ...patch } : m)) }));
+          if (cloud && supabase) {
+            const row: any = {};
+            if (patch.title !== undefined) row.title = patch.title;
+            if (patch.description !== undefined) row.description = patch.description;
+            if (patch.date !== undefined) row.date = patch.date;
+            if (patch.location !== undefined) row.location = patch.location;
+            if (patch.status !== undefined) row.status = patch.status;
+            supabase.from('meetups').update(row).eq('id', id).then(() => {});
+          }
+        },
+
+        deleteMeetup: (id) => {
+          set((s) => ({ meetups: s.meetups.filter((m) => m.id !== id) }));
+          if (cloud && supabase) supabase.from('meetups').delete().eq('id', id).then(() => {});
+        },
+
+        joinMeetup: (meetupId, userId) => {
+          set((s) => ({
+            meetups: s.meetups.map((m) =>
+              m.id === meetupId && !m.members.some((mem) => mem.userId === userId)
+                ? { ...m, members: [...m.members, { userId, role: 'member', joinedAt: Date.now() }] }
+                : m
+            ),
+          }));
+          if (cloud && supabase) {
+            supabase.from('meetup_members').insert({ meetup_id: meetupId, user_id: userId, role: 'member' }).then(() => {});
+          }
+        },
+
+        leaveMeetup: (meetupId, userId) => {
+          set((s) => ({
+            meetups: s.meetups.map((m) =>
+              m.id === meetupId ? { ...m, members: m.members.filter((mem) => mem.userId !== userId) } : m
+            ),
+          }));
+          if (cloud && supabase) supabase.from('meetup_members').delete().eq('meetup_id', meetupId).eq('user_id', userId).then(() => {});
+        },
+
+        setMeetupLocation: (meetupId, location) => {
+          set((s) => ({
+            meetups: s.meetups.map((m) =>
+              m.id === meetupId ? { ...m, location } : m
+            ),
+          }));
+          if (cloud && supabase) supabase.from('meetups').update({ location }).eq('id', meetupId).then(() => {});
+        },
+
+        updateMeetupMemberLocation: (meetupId, userId, location) => {
+          set((s) => ({
+            meetups: s.meetups.map((m) =>
+              m.id === meetupId
+                ? {
+                    ...m,
+                    members: m.members.map((mem) =>
+                      mem.userId === userId ? { ...mem, location } : mem
+                    ),
+                  }
+                : m
+            ),
+          }));
+          if (cloud && supabase) {
+            supabase.from('meetup_members').update({ location }).eq('meetup_id', meetupId).eq('user_id', userId).then(() => {});
+          }
+        },
+
+        updateMeetupMemberTransport: (meetupId, userId, transportMode) => {
+          set((s) => ({
+            meetups: s.meetups.map((m) =>
+              m.id === meetupId
+                ? {
+                    ...m,
+                    members: m.members.map((mem) =>
+                      mem.userId === userId ? { ...mem, transportMode } : mem
+                    ),
+                  }
+                : m
+            ),
+          }));
+          if (cloud && supabase) {
+            supabase.from('meetup_members').update({ transport_mode: transportMode }).eq('meetup_id', meetupId).eq('user_id', userId).then(() => {});
           }
         },
       };

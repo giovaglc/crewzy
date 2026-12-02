@@ -15,6 +15,7 @@ const Bets = lazy(() => import('./pages/Bets'));
 const BetDetail = lazy(() => import('./pages/BetDetail'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Legal = lazy(() => import('./pages/Legal'));
+const MeetupDetail = lazy(() => import('./pages/MeetupDetail'));
 
 export default function App() {
   const initAuth = useStore((s) => s.initAuth);
@@ -89,6 +90,7 @@ export default function App() {
           <Route path="/championships/:id" element={<ChampionshipDetail />} />
           <Route path="/groups/:id/bets" element={<Bets />} />
           <Route path="/bets/:id" element={<BetDetail />} />
+          <Route path="/meetups/:id" element={<MeetupDetail />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/legal" element={<Legal />} />
           <Route path="/birthday" element={<Birthday />} />

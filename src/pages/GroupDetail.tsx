@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Plus, Calendar, Trash2, UserPlus, ArrowRight, Copy, Check, Share2, Info, Trophy } from 'lucide-react';
+import { Plus, Calendar, Trash2, UserPlus, ArrowRight, Copy, Check, Share2, Info, Trophy, Clock } from 'lucide-react';
 import { useStore } from '../store';
 import { hasSupabase } from '../config';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
 import GroupChat from '../components/GroupChat';
-import { formatDate } from '../utils';
+import { formatDate, formatDateTime } from '../utils';
 import { computeStandings, F1_POINTS, SIMPLE_POINTS } from '../utils';
 
 export default function GroupDetail() {
@@ -17,21 +17,32 @@ export default function GroupDetail() {
   const allPlans = useStore((s) => s.plans);
   const allBets = useStore((s) => s.bets);
   const allChampionships = useStore((s) => s.championships);
+  const allMeetups = useStore((s) => s.meetups);
   const plans = allPlans.filter((p) => p.groupId === id);
   const bets = allBets.filter((b) => b.groupId === id);
   const championships = allChampionships.filter((c) => c.groupId === id);
+  const meetups = allMeetups.filter((m) => m.groupId === id);
   const createPlan = useStore((s) => s.createPlan);
   const createChampionship = useStore((s) => s.createChampionship);
+  const createMeetup = useStore((s) => s.createMeetup);
   const deleteGroup = useStore((s) => s.deleteGroup);
   const addMember = useStore((s) => s.addMember);
   const removeMember = useStore((s) => s.removeMember);
   const currentUser = useStore((s) => s.currentUser)!;
 
-  const [tab, setTab] = useState<'chat' | 'plans' | 'bets' | 'members'>('plans');
+  const [tab, setTab] = useState<'chat' | 'plans' | 'bets' | 'meetups' | 'members'>('plans');
   const [planOpen, setPlanOpen] = useState(false);
   const [planTitle, setPlanTitle] = useState('');
   const [planDesc, setPlanDesc] = useState('');
   const [planDate, setPlanDate] = useState('');
+  const [planLocName, setPlanLocName] = useState('');
+  const [planLocAddress, setPlanLocAddress] = useState('');
+  const [planLocLat, setPlanLocLat] = useState('');
+  const [planLocLng, setPlanLocLng] = useState('');
+  const [meetupOpen, setMeetupOpen] = useState(false);
+  const [meetupTitle, setMeetupTitle] = useState('');
+  const [meetupDesc, setMeetupDesc] = useState('');
+  const [meetupDate, setMeetupDate] = useState('');
   const [memberOpen, setMemberOpen] = useState(false);
   const [champOpen, setChampOpen] = useState(false);
   const [champName, setChampName] = useState('');
@@ -49,17 +60,42 @@ export default function GroupDetail() {
 
   const handleCreatePlan = () => {
     if (!planTitle.trim()) return;
+    const locLat = planLocLat ? parseFloat(planLocLat) : undefined;
+    const locLng = planLocLng ? parseFloat(planLocLng) : undefined;
+    const location = (locLat != null && locLng != null)
+      ? { lat: locLat, lng: locLng, address: planLocAddress || undefined, name: planLocName || undefined }
+      : undefined;
     const p = createPlan(
       group.id,
       planTitle.trim(),
       planDesc.trim() || undefined,
-      planDate ? new Date(planDate).getTime() : undefined
+      planDate ? new Date(planDate).getTime() : undefined,
+      location
     );
     setPlanOpen(false);
     setPlanTitle('');
     setPlanDesc('');
     setPlanDate('');
+    setPlanLocName('');
+    setPlanLocAddress('');
+    setPlanLocLat('');
+    setPlanLocLng('');
     nav(`/plans/${p.id}`);
+  };
+
+  const handleCreateMeetup = () => {
+    if (!meetupTitle.trim()) return;
+    const m = createMeetup(
+      group.id,
+      meetupTitle.trim(),
+      meetupDesc.trim() || undefined,
+      meetupDate ? new Date(meetupDate).getTime() : undefined
+    );
+    setMeetupOpen(false);
+    setMeetupTitle('');
+    setMeetupDesc('');
+    setMeetupDate('');
+    nav(`/meetups/${m.id}`);
   };
 
   const handleCreateChampionship = () => {
@@ -140,7 +176,7 @@ export default function GroupDetail() {
       />
 
       <div className="seg" role="tablist" aria-label="Secciones del grupo">
-        {(['chat', 'plans', 'bets', 'members'] as const).map((t) => (
+        {(['chat', 'plans', 'bets', 'meetups', 'members'] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -149,7 +185,7 @@ export default function GroupDetail() {
             onClick={() => setTab(t)}
             className={tab === t ? 'active' : ''}
           >
-            {t === 'chat' ? 'Chat' : t === 'plans' ? 'Planes' : t === 'bets' ? 'Apuestas' : 'Miembros'}
+            {t === 'chat' ? 'Chat' : t === 'plans' ? 'Planes' : t === 'bets' ? 'Apuestas' : t === 'meetups' ? 'Quedadas' : 'Miembros'}
           </button>
         ))}
       </div>
@@ -301,6 +337,62 @@ export default function GroupDetail() {
         </div>
       )}
 
+      {tab === 'meetups' && (
+        <div className="space-y-3">
+          <div className="flex gap-2">
+            <button className="btn btn-secondary flex-1" onClick={() => setMeetupOpen(true)}>
+              <Plus size={16} /> Nueva quedada
+            </button>
+          </div>
+
+          {meetups.length === 0 && (
+            <p className="py-8 text-center text-sm text-zinc-500">Todavía no hay quedadas. Crea la primera.</p>
+          )}
+
+          {meetups.map((m) => {
+            const isMember = m.members.some((mem) => mem.userId === currentUser.id);
+            const membersWithLoc = m.members.filter((mem) => !!mem.location).length;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => nav(`/meetups/${m.id}`)}
+                className="card card-hover space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-semibold text-zinc-100">{m.title}</h3>
+                    {m.description && <p className="truncate text-sm text-zinc-500">{m.description}</p>}
+                  </div>
+                  <ArrowRight size={18} className="shrink-0 text-zinc-600" />
+                </div>
+                <div className="flex items-center gap-3 text-xs text-zinc-500">
+                  {m.date && (
+                    <span className="flex items-center gap-1">
+                      <Clock size={12} /> {formatDateTime(m.date)}
+                    </span>
+                  )}
+                  <span>{m.members.length} miembros</span>
+                  {membersWithLoc > 0 && (
+                    <span>{membersWithLoc} con ubicación</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`chip ${isMember ? 'chip-open' : 'chip-closed'}`}
+                  >
+                    {isMember ? 'Unido' : 'Unirse'}
+                  </span>
+                  {m.status === 'closed' && (
+                    <span className="chip chip-cancelled">Cerrada</span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {tab === 'members' && (
         <div className="space-y-3">
           <div className="card space-y-3">
@@ -413,8 +505,110 @@ export default function GroupDetail() {
               onChange={(e) => setPlanDate(e.target.value)}
             />
           </div>
+          <div>
+            <label className="label" htmlFor="plan-loc-name">
+              Nombre del lugar <span className="normal-case tracking-normal text-zinc-600">(opcional)</span>
+            </label>
+            <input
+              id="plan-loc-name"
+              className="input"
+              value={planLocName}
+              onChange={(e) => setPlanLocName(e.target.value)}
+              placeholder="Parque del Retiro"
+              maxLength={60}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="plan-loc-address">
+              Dirección <span className="normal-case tracking-normal text-zinc-600">(opcional)</span>
+            </label>
+            <input
+              id="plan-loc-address"
+              className="input"
+              value={planLocAddress}
+              onChange={(e) => setPlanLocAddress(e.target.value)}
+              placeholder="Calle del parque, 12"
+              maxLength={100}
+            />
+          </div>
+          <div className="flex gap-2">
+            <div className="flex-1">
+              <label className="label" htmlFor="plan-loc-lat">
+                Latitud
+              </label>
+              <input
+                id="plan-loc-lat"
+                type="number"
+                step="any"
+                className="input"
+                value={planLocLat}
+                onChange={(e) => setPlanLocLat(e.target.value)}
+                placeholder="40.4168"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="label" htmlFor="plan-loc-lng">
+                Longitud
+              </label>
+              <input
+                id="plan-loc-lng"
+                type="number"
+                step="any"
+                className="input"
+                value={planLocLng}
+                onChange={(e) => setPlanLocLng(e.target.value)}
+                placeholder="-3.7038"
+              />
+            </div>
+          </div>
           <button className="btn btn-primary w-full py-3" onClick={handleCreatePlan} disabled={!planTitle.trim()}>
             Crear plan
+          </button>
+        </div>
+      </Modal>
+
+      <Modal open={meetupOpen} onClose={() => setMeetupOpen(false)} title="Nueva quedada">
+        <div className="space-y-4">
+          <div>
+            <label className="label" htmlFor="meetup-title">
+              Título
+            </label>
+            <input
+              id="meetup-title"
+              className="input"
+              value={meetupTitle}
+              onChange={(e) => setMeetupTitle(e.target.value)}
+              placeholder="Quedada en el parque"
+              maxLength={60}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="meetup-desc">
+              Descripción <span className="normal-case tracking-normal text-zinc-600">(opcional)</span>
+            </label>
+            <input
+              id="meetup-desc"
+              className="input"
+              value={meetupDesc}
+              onChange={(e) => setMeetupDesc(e.target.value)}
+              placeholder="Detalles de la quedada"
+              maxLength={120}
+            />
+          </div>
+          <div>
+            <label className="label" htmlFor="meetup-date">
+              Fecha y hora
+            </label>
+            <input
+              id="meetup-date"
+              type="datetime-local"
+              className="input"
+              value={meetupDate}
+              onChange={(e) => setMeetupDate(e.target.value)}
+            />
+          </div>
+          <button className="btn btn-primary w-full py-3" onClick={handleCreateMeetup} disabled={!meetupTitle.trim()}>
+            Crear quedada
           </button>
         </div>
       </Modal>

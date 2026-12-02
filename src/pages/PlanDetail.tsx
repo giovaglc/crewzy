@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, CheckCircle2, Circle, Clock, Receipt, Calendar, ArrowRight } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, Circle, Clock, Receipt, Calendar, ArrowRight, MapPin } from 'lucide-react';
 import { useStore } from '../store';
 import Modal from '../components/Modal';
 import PageHeader from '../components/PageHeader';
@@ -92,6 +92,11 @@ export default function PlanDetail() {
               {plan.date && (
                 <span className="flex items-center gap-1">
                   <Calendar size={12} /> {formatDate(plan.date)}
+                </span>
+              )}
+              {plan.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin size={12} /> {plan.location.address || plan.location.name || `(${plan.location.lat.toFixed(4)}, ${plan.location.lng.toFixed(4)})`}
                 </span>
               )}
               <span>

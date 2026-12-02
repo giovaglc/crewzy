@@ -1,7 +1,4 @@
-import { } from 'react';
 import { useState, useEffect } from 'react';
-import { LucidIcon } from 'lucide-react';
-import { } from 'date-fns';
 import 'date-fns/locale/es';
 
 export default function BirthdayPage() {

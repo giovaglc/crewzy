@@ -47,12 +47,41 @@ export interface Expense {
   settled?: boolean;
 }
 
+export interface Location {
+  lat: number;
+  lng: number;
+  address?: string;
+  name?: string;
+}
+
+export interface MeetupMember {
+  userId: ID;
+  role: 'admin' | 'member';
+  joinedAt: number;
+  location?: Location;
+  transportMode?: 'walking' | 'car' | 'bus';
+}
+
+export interface Meetup {
+  id: ID;
+  groupId: ID;
+  title: string;
+  description?: string;
+  date?: number; // event date
+  location?: Location;
+  members: MeetupMember[];
+  createdAt: number;
+  createdBy: ID;
+  status: 'open' | 'closed' | 'finished';
+}
+
 export interface Plan {
   id: ID;
   groupId: ID;
   title: string;
   description?: string;
   date?: number; // event date
+  location?: Location;
   tasks: Task[];
   expenses: Expense[];
   createdAt: number;
@@ -137,4 +166,5 @@ export interface AppState {
   bets: Bet[];
   messages: Message[];
   championships: Championship[];
+  meetups: Meetup[];
 }
