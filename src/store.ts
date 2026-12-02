@@ -74,7 +74,7 @@ interface Actions {
   loadAll: () => Promise<void>;
 
   // groups
-  createGroup: (name: string, description?: string) => Group;
+  createGroup: (name: string, description?: string, disableChampionships?: boolean) => Group;
   updateGroup: (id: string, patch: Partial<Group>) => void;
   deleteGroup: (id: string) => void;
   addMember: (groupId: string, userId: string) => void;
@@ -406,21 +406,21 @@ export const useStore = create<AppState & Actions>()(
           }),
 
         // ----- groups -----
-        createGroup: (name, description) => {
+        createGroup: (name, description, disableChampionships) => {
           const cu = get().currentUser;
           if (cloud && supabase && cu) {
             const id = uid();
             const code = Math.random().toString(36).slice(2, 10);
-          const g: Group = { id, name, description, ownerId: cu.id, members: [{ userId: cu.id, role: 'admin', joinedAt: Date.now() }], inviteCode: code, createdAt: Date.now() };
+            const g: Group = { id, name, description, ownerId: cu.id, members: [{ userId: cu.id, role: 'admin', joinedAt: Date.now() }], inviteCode: code, createdAt: Date.now(), disableChampionships };
             // optimistic
             set((s) => ({ groups: [...s.groups, g] }));
-            supabase.from('groups').insert({ id, name, description, owner_id: cu.id, invite_code: code }).then(({ error }) => {
+            supabase.from('groups').insert({ id, name, description, owner_id: cu.id, invite_code: code, disable_championships: disableChampionships }).then(({ error }) => {
               if (error) { console.error(error); set((s) => ({ groups: s.groups.filter((x) => x.id !== id) })); }
             });
             if (cu) awardCoins(cu.id, 10);
             return g;
           }
-          const g: Group = { id: uid(), name, description, ownerId: (cu?.id ?? ''), members: cu ? [{ userId: cu.id, role: 'admin', joinedAt: Date.now() }] : [], inviteCode: Math.random().toString(36).slice(2, 10), createdAt: Date.now() };
+          const g: Group = { id: uid(), name, description, ownerId: (cu?.id ?? ''), members: cu ? [{ userId: cu.id, role: 'admin', joinedAt: Date.now() }] : [], inviteCode: Math.random().toString(36).slice(2, 10), createdAt: Date.now(), disableChampionships };
           set((s) => ({ groups: [...s.groups, g] }));
           if (cu) awardCoins(cu.id, 10);
           return g;

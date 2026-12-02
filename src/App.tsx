@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import Onboarding from './pages/Onboarding';
 import Auth from './pages/Auth';
 import Birthday from './pages/Birthday';
+import MeetupDetail from './pages/MeetupDetail';
 
 const Home = lazy(() => import('./pages/Home'));
 const GroupDetail = lazy(() => import('./pages/GroupDetail'));
@@ -15,7 +16,6 @@ const Bets = lazy(() => import('./pages/Bets'));
 const BetDetail = lazy(() => import('./pages/BetDetail'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Legal = lazy(() => import('./pages/Legal'));
-const MeetupDetail = lazy(() => import('./pages/MeetupDetail'));
 
 export default function App() {
   const initAuth = useStore((s) => s.initAuth);

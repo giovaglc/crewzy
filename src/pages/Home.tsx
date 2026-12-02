@@ -18,6 +18,7 @@ export default function Home() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [desc, setDesc] = useState('');
+  const [disableChampionships, setDisableChampionships] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
   const [code, setCode] = useState('');
   const [joinErr, setJoinErr] = useState('');
@@ -29,10 +30,11 @@ export default function Home() {
 
   const handleCreate = () => {
     if (!name.trim()) return;
-    const g = createGroup(name.trim(), desc.trim() || undefined);
+    const g = createGroup(name.trim(), desc.trim() || undefined, disableChampionships);
     setOpen(false);
     setName('');
     setDesc('');
+    setDisableChampionships(false);
     nav(`/groups/${g.id}`);
   };
 
@@ -198,6 +200,18 @@ export default function Home() {
               placeholder="Para qué os reunís"
               maxLength={80}
             />
+          </div>
+          <div>
+            <label className="flex items-center gap-2 text-sm text-zinc-400 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={disableChampionships}
+                onChange={(e) => setDisableChampionships(e.target.checked)}
+                className="rounded border-zinc-600 bg-zinc-800 text-zinc-400 focus:ring-offset-0 focus:ring-zinc-500"
+              />
+              Sin campeonatos en este grupo
+            </label>
+            <p className="text-[10px] text-zinc-500 mt-1">Oculta la pestaña de campeonatos para tener el grupo más limpio.</p>
           </div>
           <button className="btn btn-primary w-full py-3" onClick={handleCreate} disabled={!name.trim()}>
             Crear grupo

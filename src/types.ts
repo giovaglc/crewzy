@@ -24,6 +24,7 @@ export interface Group {
   members: GroupMember[];
   inviteCode?: string;
   createdAt: number;
+  disableChampionships?: boolean;
 }
 
 export type TaskStatus = 'todo' | 'doing' | 'done';

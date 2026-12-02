@@ -198,12 +198,14 @@ export default function GroupDetail() {
             <button className="btn btn-secondary flex-1" onClick={() => setPlanOpen(true)}>
               <Plus size={16} /> Nuevo plan
             </button>
-            <button className="btn btn-secondary flex-1" onClick={() => setChampOpen(true)}>
-              <Trophy size={16} /> Campeonato
-            </button>
+            {!group.disableChampionships && (
+              <button className="btn btn-secondary flex-1" onClick={() => setChampOpen(true)}>
+                <Trophy size={16} /> Campeonato
+              </button>
+            )}
           </div>
 
-          {championships.length > 0 && (
+          {!group.disableChampionships && championships.length > 0 && (
             <div className="space-y-2">
               <h3 className="section-title">Campeonatos</h3>
               {championships.map((c) => {
