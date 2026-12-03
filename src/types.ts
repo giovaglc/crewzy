@@ -127,6 +127,25 @@ export interface Message {
   createdAt: number;
 }
 
+export type PollStatus = 'open' | 'closed';
+
+export interface PollOption {
+  id: ID;
+  label: string;
+  voterIds?: ID[];
+}
+
+export interface Poll {
+  id: ID;
+  groupId: ID;
+  question: string;
+  options: PollOption[];
+  status: PollStatus;
+  createdBy: ID;
+  createdAt: number;
+  closesAt?: number;
+}
+
 export type ScoringType = 'points' | 'times';
 
 export interface ChampionshipResult {
@@ -166,6 +185,7 @@ export interface AppState {
   plans: Plan[];
   bets: Bet[];
   messages: Message[];
+  polls: Poll[];
   championships: Championship[];
   meetups: Meetup[];
 }

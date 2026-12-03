@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { supabase } from './lib/supabase';
 import { hasSupabase } from './config';
-import type { AppState, User, Group, GroupMember, Plan, Task, Expense, Bet, BetOption, BetWager, Message, Championship, ChampionshipEvent, ScoringType, Theme, Meetup, Location } from './types';
+import type { AppState, User, Group, GroupMember, Plan, Task, Expense, Bet, BetOption, BetWager, Message, Championship, ChampionshipEvent, ScoringType, Theme, Meetup, Location, Poll, PollOption, PollStatus } from './types';
 import { pointsForPosition } from './utils';
 
 function uid(): string {
@@ -102,6 +102,12 @@ interface Actions {
   // chat
   sendMessage: (groupId: string, body: string, replyToId?: string) => Message | undefined;
   deleteMessage: (id: string) => void;
+
+  // polls
+  createPoll: (groupId: string, question: string, options: string[]) => Poll;
+  votePoll: (pollId: string, userId: string, optionId: string) => void;
+  closePoll: (pollId: string) => void;
+  deletePoll: (pollId: string) => void;
 
   // championships
   createChampionship: (groupId: string, name: string, description: string | undefined, scoringType: ScoringType, pointsSystem: number[]) => Championship;
@@ -382,6 +388,7 @@ export const useStore = create<AppState & Actions>()(
         plans: [],
         bets: [],
         messages: [],
+        polls: [],
         championships: [],
         meetups: [],
         session: null,
@@ -686,6 +693,43 @@ export const useStore = create<AppState & Actions>()(
         deleteMessage: (id) => {
           set((s) => ({ messages: s.messages.filter((m) => m.id !== id) }));
           if (cloud && supabase) supabase.from('messages').delete().eq('id', id).then(() => {});
+        },
+
+        // ----- polls -----
+        createPoll: (groupId, question, options) => {
+          const cu = get().currentUser;
+          const id = uid();
+          const opts: PollOption[] = options.map((o) => ({ id: uid(), label: o }));
+          const poll: Poll = { id, groupId, question, options: opts, status: 'open', createdBy: cu?.id ?? '', createdAt: Date.now() };
+          set((s) => ({ polls: [...s.polls, poll] }));
+          if (cloud && supabase) {
+            supabase.from('polls').insert({ id, group_id: groupId, question, status: 'open', created_by: cu?.id ?? null }).then(async ({ error }) => {
+              if (error) { console.error(error); set((s) => ({ polls: s.polls.filter((x) => x.id !== id) })); return; }
+              await supabase!.from('poll_options').insert(opts.map((o) => ({ id: o.id, poll_id: id, label: o.label })));
+            });
+          }
+          return poll;
+        },
+
+        votePoll: (pollId, userId, optionId) => {
+          const poll = get().polls.find((p) => p.id === pollId);
+          if (!poll || poll.status !== 'open') return;
+          const hasVoted = poll.options.some((o) => o.id === optionId && o.voterIds?.includes(userId));
+          if (hasVoted) return;
+          const updatedOptions = poll.options.map((o) =>
+            o.id === optionId ? { ...o, voterIds: [...(o.voterIds ?? []), userId] } : o
+          );
+          set((s) => ({ polls: s.polls.map((p) => (p.id === pollId ? { ...p, options: updatedOptions } : p)) }));
+        },
+
+        closePoll: (pollId) => {
+          set((s) => ({ polls: s.polls.map((p) => (p.id === pollId ? { ...p, status: 'closed' as PollStatus } : p)) }));
+          if (cloud && supabase) supabase.from('polls').update({ status: 'closed' }).eq('id', pollId).then(() => {});
+        },
+
+        deletePoll: (pollId) => {
+          set((s) => ({ polls: s.polls.filter((p) => p.id !== pollId) }));
+          if (cloud && supabase) supabase.from('polls').delete().eq('id', pollId).then(() => {});
         },
 
         // ----- championships -----
