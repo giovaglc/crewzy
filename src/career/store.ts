@@ -194,7 +194,69 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
   },
 
   terminateContract: (id) => {
+    const contract = get().contracts.find((c) => c.id === id);
+    if (!contract) return;
     set((s) => ({ contracts: s.contracts.filter((c) => c.id !== id) }));
+    const team = get().teams.find((t) => t.id === contract.teamId);
+    if (team && (!team.driver1Id || !team.driver2Id)) {
+      // Equipo sin titular -> la IA ficha al peor piloto disponible
+      get().fillTeamVacancy(team.id, contract.seasonId);
+    }
+  },
+
+  // La IA no se mueve en el mercado salvo que haya una plaza vacante:
+  // ficha al peor piloto (skill más baja) si el presupuesto lo permite.
+  fillTeamVacancy: (teamId, seasonId) => {
+    const state = get();
+    const team = state.teams.find((t) => t.id === teamId);
+    if (!team) return;
+    const vacant = !team.driver1Id || !team.driver2Id;
+    if (!vacant) return;
+
+    const candidates = state.drivers.filter(
+      (d) => d.modeId === team.modeId && d.isAI && !d.teamId && d.status === 'free_agent'
+    );
+    if (candidates.length === 0) return;
+
+    const worst = candidates.reduce((a, b) => (a.skillLevel < b.skillLevel ? a : b));
+    const salary = Math.min(Math.round(worst.skillLevel * 100000), team.currentBudget);
+    if (salary <= 0) return;
+
+    const driverId = worst.id;
+    set((st) => ({
+      drivers: st.drivers.map((d) =>
+        d.id === driverId ? { ...d, teamId, status: 'active' as const, role: 'driver' as const } : d
+      ),
+      teams: st.teams.map((t) =>
+        t.id === teamId
+          ? { ...t, driver1Id: t.driver1Id || driverId, driver2Id: t.driver2Id || driverId }
+          : t
+      ),
+      contracts: [
+        ...st.contracts,
+        {
+          id: uid(),
+          modeId: team.modeId,
+          driverId,
+          teamId,
+          seasonId,
+          salary,
+          startDate: Date.now(),
+          endDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+          status: 'active',
+        },
+      ],
+    }));
+
+    get().addNews({
+      modeId: team.modeId,
+      title: `${worst.name} fichado por ${team.name}`,
+      body: `${team.name} cubre la plaza vacante fichando a ${worst.name}.`,
+      type: 'transfer',
+      relatedDriverId: driverId,
+      relatedTeamId: teamId,
+      seasonId,
+    });
   },
 
   transferDriver: (driverId, fromTeamId, toTeamId, seasonId) => {
@@ -235,6 +297,12 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
           : c
       ),
     }));
+
+    // Si el equipo anterior quedó sin titular, la IA ficha al peor disponible
+    const vacatedTeam = get().teams.find((t) => t.id === fromTeamId);
+    if (vacatedTeam && (!vacatedTeam.driver1Id || !vacatedTeam.driver2Id)) {
+      get().fillTeamVacancy(fromTeamId, seasonId);
+    }
 
     // Generar noticia de traspaso
     const newTeam = state.teams.find((t) => t.id === toTeamId);

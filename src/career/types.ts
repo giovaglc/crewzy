@@ -206,6 +206,9 @@ export interface CareerActions {
   createRivalry: (r: Omit<CareerRivalry, 'id' | 'createdAt'>) => CareerRivalry;
   generateRivalries: (modeId: string) => void;
 
+  // AI vacancy fill
+  fillTeamVacancy: (teamId: string, seasonId: string) => void;
+
   // News
   addNews: (n: Omit<CareerNews, 'id' | 'createdAt'>) => void;
   generateNews: (modeId: string, type: CareerNews['type'], title: string, body: string, relatedDriverId?: string, relatedTeamId?: string, seasonId?: string) => void;
