@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2 } from 'lucide-react';
+import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot, Flag } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 import type { CareerModeType } from '../career/types';
 import PageHeader from '../components/PageHeader';
@@ -17,14 +17,16 @@ export default function CareerHome() {
   const switchMode = useCareerStore((s) => s.switchMode);
   const createMode = useCareerStore((s) => s.createMode);
   const deleteMode = useCareerStore((s) => s.deleteMode);
+  const generateAIDriversForMode = useCareerStore((s) => s.generateAIDriversForMode);
+  const generateF12022Grid = useCareerStore((s) => s.generateF12022Grid);
 
-  const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'teams'>('home');
+  const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'settings'>('home');
   const [open, setOpen] = useState(false);
   const [mName, setMName] = useState('');
   const [mTier, setMTier] = useState<'f1' | 'f2'>('f1');
   const [mType, setMType] = useState<CareerModeType>('career');
 
-  const modeId = mode || activeModeId;
+  const modeId = mode || activeModeId || '';
   const modeDrivers = drivers.filter((d: any) => d.modeId === modeId);
   const modeTeams = teams.filter((t: any) => t.modeId === modeId);
   const modeSeasons = seasons.filter((s: any) => s.modeId === modeId);
@@ -187,8 +189,13 @@ export default function CareerHome() {
           <h1 className="truncate text-[28px] font-bold tracking-tight text-zinc-100">{mode ? `Gestión: ${mode}` : 'Gestión de Pilotos'}</h1>
         </div>
         <div className="flex shrink-0 gap-2">
-          <button type="button" className="btn btn-secondary h-10 px-3.5!" onClick={() => nav('/')}>
-            <ArrowLeft size={18} /> Volver
+          <button
+            type="button"
+            className="btn btn-secondary h-10 px-3.5!"
+            onClick={() => (mode ? nav(-1) : nav('/'))}
+            aria-label="Salir al grupo"
+          >
+            <ArrowLeft size={18} /> Salir
           </button>
           <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => nav('/career/create-driver')}>
             <User size={18} /> Nuevo Piloto
@@ -197,7 +204,7 @@ export default function CareerHome() {
       </div>
 
       <div className="seg" role="tablist" aria-label="Modo carrera">
-        {(['home', 'drivers', 'seasons', 'teams'] as const).map((t) => (
+        {(['home', 'drivers', 'seasons', 'settings'] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -206,7 +213,7 @@ export default function CareerHome() {
             onClick={() => setTab(t)}
             className={tab === t ? 'active' : ''}
           >
-            {t === 'home' ? 'Inicio' : t === 'drivers' ? 'Pilotos' : t === 'seasons' ? 'Temporadas' : 'Equipos'}
+            {t === 'home' ? 'Inicio' : t === 'drivers' ? 'Pilotos' : t === 'seasons' ? 'Temporada' : 'Ajustes'}
           </button>
         ))}
       </div>
@@ -310,28 +317,25 @@ export default function CareerHome() {
         </div>
       )}
 
-      {tab === 'teams' && (
+      {tab === 'settings' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="section-title">Equipos</h2>
-            <button type="button" className="btn btn-secondary px-3 py-1.5 text-xs" onClick={() => nav('/career/teams')}>
-              <Plus size={14} /> Nuevo
+          <div className="card p-4 space-y-4">
+            <h3 className="flex items-center gap-2 font-semibold text-zinc-200">
+              <Bot size={16} /> Gestión del modo
+            </h3>
+            <p className="text-xs text-zinc-500">
+              Añade pilotos de IA al roster o genera la grilla completa de F1 2022 con sus carreras.
+            </p>
+            <button type="button" className="btn btn-secondary w-full" onClick={() => generateAIDriversForMode(modeId)}>
+              <Bot size={16} /> Añadir pilotos IA
+            </button>
+            <button type="button" className="btn btn-secondary w-full" onClick={() => generateF12022Grid(modeId)}>
+              <Flag size={16} /> Añadir temporada F1 2022
             </button>
           </div>
-          {modeTeams.length === 0 && (
-            <p className="py-8 text-center text-sm text-zinc-500">No hay equipos creados.</p>
-          )}
-          <div className="space-y-2">
-            {modeTeams.map((t: any) => (
-              <div key={t.id} className="card flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-zinc-100">{t.name}</p>
-                  <p className="text-xs text-zinc-500">{t.tier.toUpperCase()} · Presupuesto: ${t.currentBudget.toLocaleString()}</p>
-                </div>
-                <ArrowRight size={16} className="shrink-0 text-zinc-600" />
-              </div>
-            ))}
-          </div>
+          <button type="button" className="btn btn-primary w-full py-3" onClick={() => nav('/career/settings')}>
+            Ajustes avanzados del modo
+          </button>
         </div>
       )}
     </div>
