@@ -250,6 +250,41 @@ export const useStore = create<AppState & Actions>()(
           );
         }
 
+        // meetups + members
+        let meetups: Meetup[] = [];
+        if (groupIds.length) {
+          const { data: mts } = await supabase.from('meetups').select('*').in('group_id', groupIds);
+          const meetupIds = (mts ?? []).map((m: any) => m.id);
+          let membersByMeetup: Record<string, any[]> = {};
+          if (meetupIds.length) {
+            const { data: mms } = await supabase.from('meetup_members').select('*').in('meetup_id', meetupIds);
+            for (const mm of mms ?? []) {
+              (membersByMeetup[mm.meetup_id] ??= []).push(mm);
+            }
+          }
+          meetups = (mts ?? []).map((m: any) => {
+            const ms = membersByMeetup[m.id] ?? [];
+            return {
+              id: m.id,
+              groupId: m.group_id,
+              title: m.title,
+              description: m.description ?? undefined,
+              date: m.date ? new Date(m.date).getTime() : undefined,
+              location: m.location ?? undefined,
+              members: ms.map((mm: any) => ({
+                userId: mm.user_id,
+                role: mm.role ?? 'member',
+                joinedAt: new Date(mm.joined_at).getTime(),
+                location: mm.location ?? undefined,
+                transportMode: mm.transport_mode ?? undefined,
+              })),
+              createdAt: new Date(m.created_at).getTime(),
+              createdBy: m.created_by ?? '',
+              status: m.status ?? 'open',
+            };
+          });
+        }
+
         // users cache: collect all member ids
         const allUserIds = new Set<string>();
         groups.forEach((g) => g.members.forEach((m) => allUserIds.add(m.userId)));
@@ -260,6 +295,7 @@ export const useStore = create<AppState & Actions>()(
         });
         plans.forEach((p) => { if (p.createdBy) allUserIds.add(p.createdBy); });
         bets.forEach((b) => { allUserIds.add(b.targetUserId); allUserIds.add(b.createdBy); b.wagers.forEach((w) => allUserIds.add(w.userId)); });
+        meetups.forEach((m) => m.members.forEach((mem) => allUserIds.add(mem.userId)));
         let users: User[] = [user];
         if (allUserIds.size) {
           const { data: profs } = await supabase.from('profiles').select('*').in('id', Array.from(allUserIds));
@@ -267,7 +303,7 @@ export const useStore = create<AppState & Actions>()(
           if (!users.find((u) => u.id === userId)) users.unshift(user);
         }
 
-        set({ currentUser: user, users, groups, plans, bets, messages, championships, authLoading: false });
+        set({ currentUser: user, users, groups, plans, bets, messages, championships, meetups, authLoading: false });
       }
 
       // ---------- realtime ----------
@@ -312,7 +348,7 @@ export const useStore = create<AppState & Actions>()(
         supabase.auth.onAuthStateChange(async (_e, sess) => {
           set({ session: sess });
           if (sess) { await loadAll(); subscribeRealtime(); }
-          else set({ currentUser: null, users: [], groups: [], plans: [], bets: [], messages: [], championships: [], authLoading: false });
+          else set({ currentUser: null, users: [], groups: [], plans: [], bets: [], messages: [], championships: [], meetups: [], authLoading: false });
         });
       }
 
@@ -328,7 +364,7 @@ export const useStore = create<AppState & Actions>()(
       }
       async function signOut() {
         if (supabase) await supabase.auth.signOut();
-        set({ session: null, currentUser: null, users: [], groups: [], plans: [], bets: [], messages: [], championships: [] });
+        set({ session: null, currentUser: null, users: [], groups: [], plans: [], bets: [], messages: [], championships: [], meetups: [] });
       }
 
       async function joinGroupByCode(code: string): Promise<string> {
@@ -360,7 +396,7 @@ export const useStore = create<AppState & Actions>()(
         signOut,
         signOutEverywhere: async () => {
           if (supabase) await supabase.auth.signOut({ scope: 'global' });
-          set({ session: null, currentUser: null, users: [], groups: [], plans: [], bets: [], messages: [], championships: [] });
+          set({ session: null, currentUser: null, users: [], groups: [], plans: [], bets: [], messages: [], championships: [], meetups: [] });
         },
         updateEmail: async (email) => {
           if (!supabase) return;
