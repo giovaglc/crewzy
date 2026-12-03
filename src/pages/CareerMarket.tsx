@@ -1,12 +1,14 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { Users, RefreshCw } from 'lucide-react';
+import { Users, RefreshCw, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 
 export default function CareerMarket() {
   const drivers = useCareerStore((s) => s.drivers);
   const teams = useCareerStore((s) => s.teams);
   const contracts = useCareerStore((s) => s.contracts);
+  const nav = useNavigate();
 
   const freeAgents = drivers.filter((d: any) => d.status === 'free_agent');
   const [tab, setTab] = useState<'market' | 'contracts'>('market');
@@ -18,9 +20,14 @@ export default function CareerMarket() {
         backTo="/career"
         subtitle="Gestiona contratos y traspasos de pilotos"
         action={
-          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60">
-            <RefreshCw size={18} />
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+              <ArrowLeft size={18} />
+            </button>
+            <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60">
+              <RefreshCw size={18} />
+            </button>
+          </div>
         }
       />
 

@@ -1,12 +1,13 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useCareerStore } from '../career/store';
-import { Clock, Trophy, ChevronRight, Users, MapPin } from 'lucide-react';
+import { Clock, Trophy, ChevronRight, Users, MapPin, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
 export default function CareerRace() {
   const { id } = useParams();
+  const nav = useNavigate();
   const race = useCareerStore((s) => s.races.find((r: any) => r.id === id));
   const drivers = useCareerStore((s) => s.drivers);
   const setQualifyingResults = useCareerStore((s) => s.saveQualifyingResults);
@@ -52,15 +53,20 @@ export default function CareerRace() {
         backTo={`/career/season/${race.seasonId}`}
         subtitle={`${race.circuit} · ${race.country}`}
         action={
-          race.status === 'finished' ? (
-            <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 cursor-not-allowed">
-              <Trophy size={18} />
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+              <ArrowLeft size={18} />
             </button>
-          ) : (
-            <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60">
-              <ChevronRight size={18} />
-            </button>
-          )
+            {race.status === 'finished' ? (
+              <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 cursor-not-allowed">
+                <Trophy size={18} />
+              </button>
+            ) : (
+              <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60">
+                <ChevronRight size={18} />
+              </button>
+            )}
+          </div>
         }
       />
 

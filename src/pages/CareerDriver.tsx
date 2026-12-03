@@ -1,7 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useStore } from '../store';
 import { useCareerStore } from '../career/store';
-import { ChevronRight, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 
 export default function CareerDriver() {
@@ -9,7 +8,6 @@ export default function CareerDriver() {
   const nav = useNavigate();
   const driver = useCareerStore((s) => s.drivers.find((d: any) => d.id === id));
   const teams = useCareerStore((s) => s.teams);
-  const currentUser = useStore((s) => s.currentUser);
 
   if (!driver) {
     return <div className="py-10 text-center text-sm text-zinc-500">Piloto no encontrado.</div>;
@@ -23,13 +21,6 @@ export default function CareerDriver() {
         title={driver.name}
         backTo="/career"
         subtitle={driver.nickname ? `"${driver.nickname}"` : undefined}
-        action={
-          driver.userId === currentUser?.id ? (
-            <button type="button" className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60">
-              <ChevronRight size={18} />
-            </button>
-          ) : undefined
-        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

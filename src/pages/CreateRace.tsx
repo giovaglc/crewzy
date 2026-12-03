@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 
 export default function CreateRace() {
   const nav = useNavigate();
   const seasons = useCareerStore((s) => s.seasons);
+  const activeModeId = useCareerStore((s) => s.activeModeId);
   const createRace = useCareerStore((s) => s.createRace);
 
   const [step, setStep] = useState<'season' | 'details'>('season');
@@ -24,6 +25,7 @@ export default function CreateRace() {
   const handleCreateRace = () => {
     if (!name.trim() || !circuit.trim() || !country.trim() || !date.trim()) return;
     createRace({
+      modeId: activeModeId || '',
       seasonId: seasonId || activeSeason?.id || '',
       name: name.trim(),
       circuit,
@@ -46,7 +48,15 @@ export default function CreateRace() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Nuevo Gran Premio" backTo="/career" />
+      <PageHeader
+        title="Nuevo Gran Premio"
+        backTo="/career"
+        action={
+          <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+            <ArrowLeft size={18} />
+          </button>
+        }
+      />
 
       {step === 'season' && (
         <div className="card p-6">

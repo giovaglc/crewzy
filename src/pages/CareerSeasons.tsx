@@ -1,12 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { Plus, Calendar, Trophy, ChevronRight } from 'lucide-react';
+import { Plus, Calendar, Trophy, ChevronRight, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
 export default function CareerSeasons() {
   const seasons = useCareerStore((s) => s.seasons);
   const createSeason = useCareerStore((s) => s.createSeason);
+  const activeModeId = useCareerStore((s) => s.activeModeId);
+  const nav = useNavigate();
 
   const [open, setOpen] = useState(false);
   const [year, setYear] = useState(new Date().getFullYear().toString());
@@ -15,6 +18,7 @@ export default function CareerSeasons() {
   const handleCreateSeason = () => {
     if (!year.trim()) return;
     createSeason({
+      modeId: activeModeId || '',
       name: `Temporada ${year}`,
       year: parseInt(year, 10),
       tier,
@@ -31,9 +35,14 @@ export default function CareerSeasons() {
         backTo="/career"
         subtitle="Gestiona temporadas de F1 y F2"
         action={
-          <button type="button" className="btn btn-primary px-4" onClick={() => setOpen(true)}>
-            <Plus size={16} /> Nueva Temporada
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+              <ArrowLeft size={18} />
+            </button>
+            <button type="button" className="btn btn-primary px-4" onClick={() => setOpen(true)}>
+              <Plus size={16} /> Nueva Temporada
+            </button>
+          </div>
         }
       />
 

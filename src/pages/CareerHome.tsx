@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Trophy, User, Briefcase, ArrowRight } from 'lucide-react';
+import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Layers } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 
 export default function CareerHome() {
-  const { drivers, teams, seasons } = useCareerStore();
+  const { drivers, teams, seasons, modes } = useCareerStore();
   const nav = useNavigate();
   const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'teams'>('home');
 
@@ -19,6 +19,9 @@ export default function CareerHome() {
           <h1 className="truncate text-[28px] font-bold tracking-tight text-zinc-100">Gestión de Pilotos</h1>
         </div>
         <div className="flex shrink-0 gap-2">
+          <button type="button" className="btn btn-secondary h-10 px-3.5!" onClick={() => nav('/')}>
+            <ArrowLeft size={18} /> Volver
+          </button>
           <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => nav('/career/create-driver')}>
             <User size={18} /> Nuevo Piloto
           </button>
@@ -42,6 +45,21 @@ export default function CareerHome() {
 
       {tab === 'home' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            className="card p-4 cursor-pointer"
+            onClick={() => nav('/career/modes')}
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/10 text-amber-400 ring-1 ring-amber-400/20">
+                <Layers size={16} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">Modos de Carrera</p>
+                <p className="text-xl font-semibold text-zinc-100">{modes?.length || 0}</p>
+              </div>
+            </div>
+            <p className="mt-2 text-xs text-zinc-500">Gestiona múltiples campeonatos de carrera.</p>
+          </div>
           <div className="card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/10 text-amber-400 ring-1 ring-amber-400/20">

@@ -1,11 +1,12 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useCareerStore } from '../career/store';
-import { ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronRight, ArrowRight, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 
 export default function CareerSeason() {
   const { id } = useParams();
+  const nav = useNavigate();
   const season = useCareerStore((s) => s.seasons.find((s: any) => s.id === id));
   const races = useCareerStore((s) => s.races.filter((r: any) => r.seasonId === id));
 
@@ -21,6 +22,11 @@ export default function CareerSeason() {
         title={season.name}
         backTo="/career"
         subtitle={`${season.year} · ${season.tier.toUpperCase()}`}
+        action={
+          <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+            <ArrowLeft size={18} />
+          </button>
+        }
       />
 
       <div className="seg" role="tablist">

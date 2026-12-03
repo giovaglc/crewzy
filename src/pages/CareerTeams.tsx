@@ -1,12 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { Plus, Briefcase, Users, ChevronRight } from 'lucide-react';
+import { Plus, Briefcase, Users, ChevronRight, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
 export default function CareerTeams() {
   const teams = useCareerStore((s) => s.teams);
   const createTeam = useCareerStore((s) => s.createTeam);
+  const activeModeId = useCareerStore((s) => s.activeModeId);
+  const nav = useNavigate();
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -15,6 +18,7 @@ export default function CareerTeams() {
   const handleCreateTeam = () => {
     if (!name.trim()) return;
     createTeam({
+      modeId: activeModeId || '',
       name: name.trim(),
       tier,
       baseBudget: tier === 'f1' ? 150000000 : 50000000,
@@ -31,9 +35,14 @@ export default function CareerTeams() {
         backTo="/career"
         subtitle="Gestiona los equipos de F1 y F2"
         action={
-          <button type="button" className="btn btn-primary px-4" onClick={() => setOpen(true)}>
-            <Plus size={16} /> Nuevo Equipo
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+              <ArrowLeft size={18} />
+            </button>
+            <button type="button" className="btn btn-primary px-4" onClick={() => setOpen(true)}>
+              <Plus size={16} /> Nuevo Equipo
+            </button>
+          </div>
         }
       />
 

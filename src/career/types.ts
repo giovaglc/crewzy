@@ -3,10 +3,24 @@ export type DriverTier = 'f1' | 'f2';
 export type ContractStatus = 'active' | 'expired' | 'terminated';
 export type RaceStatus = 'scheduled' | 'practice' | 'qualifying' | 'race' | 'finished';
 export type TeamRole = 'driver' | 'reserve' | 'test';
+export type CareerModeType = 'career' | 'championship' | 'custom';
+export type AIDifficulty = 'easy' | 'medium' | 'hard' | 'legend';
+
+export interface CareerMode {
+  id: string;
+  name: string;
+  tier: DriverTier;
+  type: CareerModeType;
+  isActive: boolean;
+  maxDrivers: number;
+  createdAt: number;
+  createdBy: string;
+}
 
 export interface CareerDriver {
   id: string;
   userId: string;
+  modeId: string;
   name: string;
   nickname?: string;
   nationality: string;
@@ -21,10 +35,14 @@ export interface CareerDriver {
   drivingStyle?: 'aggressive' | 'consistent' | 'qualifier' | 'racer';
   weakness?: string;
   strength?: string;
+  isAI: boolean;
+  aiDifficulty?: AIDifficulty;
+  skillLevel: number; // 1-100
 }
 
 export interface CareerTeam {
   id: string;
+  modeId: string;
   name: string;
   tier: DriverTier;
   baseBudget: number;
@@ -38,6 +56,7 @@ export interface CareerTeam {
 
 export interface CareerSeason {
   id: string;
+  modeId: string;
   year: number;
   tier: DriverTier;
   name: string;
@@ -47,6 +66,7 @@ export interface CareerSeason {
 
 export interface CareerRace {
   id: string;
+  modeId: string;
   seasonId: string;
   name: string;
   circuit: string;
@@ -80,6 +100,7 @@ export interface CareerQualifyingResult {
 
 export interface CareerContract {
   id: string;
+  modeId: string;
   driverId: string;
   teamId: string;
   seasonId: string;
@@ -91,6 +112,7 @@ export interface CareerContract {
 
 export interface CareerSalary {
   id: string;
+  modeId: string;
   driverId: string;
   seasonId: string;
   amount: number;
@@ -99,6 +121,7 @@ export interface CareerSalary {
 
 export interface CareerRivalry {
   id: string;
+  modeId: string;
   driver1Id: string;
   driver2Id: string;
   intensity: number;
@@ -108,6 +131,7 @@ export interface CareerRivalry {
 
 export interface CareerNews {
   id: string;
+  modeId: string;
   title: string;
   body: string;
   type: 'transfer' | 'race' | 'rivalry' | 'contract' | 'general';
@@ -117,7 +141,18 @@ export interface CareerNews {
   createdAt: number;
 }
 
+export interface CareerSettings {
+  modeId: string;
+  aiDifficulty: AIDifficulty;
+  autoGenerateNews: boolean;
+  autoGenerateRivalries: boolean;
+  raceLength: 'short' | 'medium' | 'long';
+  pointsSystem: 'f1' | 'custom';
+  createdAt: number;
+}
+
 export interface CareerAppState {
+  modes: CareerMode[];
   drivers: CareerDriver[];
   teams: CareerTeam[];
   seasons: CareerSeason[];
@@ -126,18 +161,62 @@ export interface CareerAppState {
   salaries: CareerSalary[];
   rivalries: CareerRivalry[];
   news: CareerNews[];
+  settings: CareerSettings[];
+  activeModeId: string | null;
 }
 
 export interface CareerActions {
+  // Modes
+  createMode: (m: Omit<CareerMode, 'id' | 'createdAt'>) => CareerMode;
+  deleteMode: (id: string) => void;
+  switchMode: (id: string) => void;
+  updateMode: (id: string, patch: Partial<CareerMode>) => void;
+
+  // Drivers
   createDriver: (d: Omit<CareerDriver, 'id' | 'createdAt'>) => CareerDriver;
   updateDriver: (id: string, patch: Partial<CareerDriver>) => void;
   deleteDriver: (id: string) => void;
+
+  // Teams
   createTeam: (t: Omit<CareerTeam, 'id' | 'createdAt'>) => CareerTeam;
+  updateTeam: (id: string, patch: Partial<CareerTeam>) => void;
+  deleteTeam: (id: string) => void;
+
+  // Seasons
   createSeason: (s: Omit<CareerSeason, 'id' | 'createdAt'>) => CareerSeason;
+  updateSeason: (id: string, patch: Partial<CareerSeason>) => void;
+  deleteSeason: (id: string) => void;
+
+  // Races
   createRace: (r: Omit<CareerRace, 'id'>) => CareerRace;
   saveRaceResults: (raceId: string, results: CareerRaceResult[]) => void;
   saveQualifyingResults: (raceId: string, results: CareerQualifyingResult[]) => void;
+
+  // Contracts & Transfers
   signContract: (c: Omit<CareerContract, 'id'>) => CareerContract;
+  terminateContract: (id: string) => void;
+  transferDriver: (driverId: string, fromTeamId: string, toTeamId: string, seasonId: string) => void;
+
+  // Salaries
+  paySalary: (driverId: string, seasonId: string, amount: number) => void;
+
+  // AI & Rivalries
+  generateAIDriver: (modeId: string, tier: DriverTier, difficulty: AIDifficulty) => CareerDriver;
+  generateAIDriversForMode: (modeId: string) => void;
+  createRivalry: (r: Omit<CareerRivalry, 'id' | 'createdAt'>) => CareerRivalry;
+  generateRivalries: (modeId: string) => void;
+
+  // News
   addNews: (n: Omit<CareerNews, 'id' | 'createdAt'>) => void;
+  generateNews: (modeId: string, type: CareerNews['type'], title: string, body: string, relatedDriverId?: string, relatedTeamId?: string, seasonId?: string) => void;
+
+  // Settings
+  createSettings: (s: Omit<CareerSettings, 'createdAt'>) => CareerSettings;
+  updateSettings: (modeId: string, patch: Partial<CareerSettings>) => void;
+
+  // F1 2022
+  generateF12022Grid: (modeId: string) => void;
+
+  // Utils
   loadCareerData: () => Promise<void>;
 }

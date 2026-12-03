@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 import PageHeader from '../components/PageHeader';
 
@@ -9,6 +9,7 @@ const NATIONALITIES = ['España', 'Reino Unido', 'Alemania', 'Italia', 'Francia'
 export default function CreateDriver() {
   const nav = useNavigate();
   const createDriver = useCareerStore((s) => s.createDriver);
+  const activeModeId = useCareerStore((s) => s.activeModeId);
 
   const [step, setStep] = useState<'info' | 'team' | 'summary'>('info');
   const [name, setName] = useState('');
@@ -24,6 +25,7 @@ export default function CreateDriver() {
   const handleCreateDriver = () => {
     if (!name.trim() || !number.trim()) return;
     const driver = createDriver({
+      modeId: activeModeId || '',
       userId: '',
       name: name.trim(),
       nickname: nickname.trim() || undefined,
@@ -32,6 +34,8 @@ export default function CreateDriver() {
       tier,
       status: 'active',
       role: 'driver',
+      isAI: false,
+      skillLevel: 80,
       backstory: backstory || undefined,
       drivingStyle,
       weakness: weakness || undefined,
@@ -43,7 +47,15 @@ export default function CreateDriver() {
   if (step === 'summary') {
     return (
       <div className="space-y-6">
-        <PageHeader title="Piloto Creado" backTo="/career" />
+        <PageHeader
+        title="Piloto Creado"
+        backTo="/career"
+        action={
+          <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+            <ArrowLeft size={18} />
+          </button>
+        }
+      />
         <div className="card p-6 text-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-zinc-800 mx-auto mb-4">
             {name[0]?.toUpperCase()}
@@ -64,6 +76,11 @@ export default function CreateDriver() {
       <PageHeader
         title={step === 'info' ? 'Nuevo Piloto' : 'Seleccionar Equipo'}
         backTo="/career"
+        action={
+          <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+            <ArrowLeft size={18} />
+          </button>
+        }
       />
 
       {step === 'info' && (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { Newspaper } from 'lucide-react';
+import { Newspaper, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
@@ -15,17 +16,20 @@ const NEWS_TYPES = [
 export default function CareerNews() {
   const news = useCareerStore((s) => s.news);
   const drivers = useCareerStore((s) => s.drivers);
+  const activeModeId = useCareerStore((s) => s.activeModeId);
+  const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [type, setType] = useState<'transfer' | 'race' | 'rivalry' | 'contract' | 'general'>('general');
 
-    const seasons = useCareerStore((s) => s.seasons);
-    const activeSeason = seasons.find((s: any) => s.isActive);
+  const seasons = useCareerStore((s) => s.seasons);
+  const activeSeason = seasons.find((s: any) => s.isActive);
 
   const handleAddNews = () => {
     if (!title.trim() || !body.trim()) return;
     useCareerStore.getState().addNews({
+      modeId: activeModeId || '',
       title: title.trim(),
       body: body.trim(),
       type,
@@ -43,9 +47,14 @@ export default function CareerNews() {
         backTo="/career"
         subtitle="Noticias internas del mundo de la carrera"
         action={
-          <button type="button" className="btn btn-primary px-4" onClick={() => setOpen(true)}>
-            <Newspaper size={16} /> Nueva Noticia
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className="btn btn-secondary h-9 w-9 shrink-0" onClick={() => nav('/')}>
+              <ArrowLeft size={18} />
+            </button>
+            <button type="button" className="btn btn-primary px-4" onClick={() => setOpen(true)}>
+              <Newspaper size={16} /> Nueva Noticia
+            </button>
+          </div>
         }
       />
 
