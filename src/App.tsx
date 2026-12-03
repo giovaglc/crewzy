@@ -18,6 +18,7 @@ import CareerTeams from './pages/CareerTeams';
 import CareerMarket from './pages/CareerMarket';
 import CareerNews from './pages/CareerNews';
 import CareerModes from './pages/CareerModes';
+import CareerSettings from './pages/CareerSettings';
 
 const Home = lazy(() => import('./pages/Home'));
 const GroupDetail = lazy(() => import('./pages/GroupDetail'));
@@ -105,6 +106,7 @@ export default function App() {
           <Route path="/career" element={<CareerHome />} />
           <Route path="/career/modes" element={<CareerModes />} />
           <Route path="/career/mode/:id" element={<CareerHome />} />
+          <Route path="/career/settings" element={<CareerSettings />} />
           <Route path="/career/create-driver" element={<CreateDriver />} />
           <Route path="/career/driver/:id" element={<CareerDriver />} />
           <Route path="/career/seasons" element={<CareerSeasons />} />
