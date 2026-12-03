@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Plus, Calendar, Trash2, UserPlus, ArrowRight, Copy, Check, Share2, Info, Trophy, Clock } from 'lucide-react';
+import { Plus, Calendar, Trash2, UserPlus, ArrowRight, Copy, Check, Share2, Info, Trophy, Clock, Flag } from 'lucide-react';
 import { useStore } from '../store';
 import { hasSupabase } from '../config';
 import Modal from '../components/Modal';
@@ -201,6 +201,11 @@ export default function GroupDetail() {
             {!group.disableChampionships && (
               <button className="btn btn-secondary flex-1" onClick={() => setChampOpen(true)}>
                 <Trophy size={16} /> Campeonato
+              </button>
+            )}
+            {!group.disableChampionships && (
+              <button className="btn btn-secondary flex-1" onClick={() => nav('/career/race/create')}>
+                <Flag size={16} /> Carrera
               </button>
             )}
           </div>
