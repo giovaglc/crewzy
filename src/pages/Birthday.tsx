@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import 'date-fns/locale/es';
+import { Heart } from 'lucide-react';
 
 export default function BirthdayPage() {
   const [showConfetti, setShowConfetti] = useState(false);
@@ -40,19 +40,6 @@ export default function BirthdayPage() {
       setTimeout(() => setShowConfetti(false), 2500);
     };
 
-    // Also trigger on double-click
-    let clickTimeout: NodeJS.Timeout;
-    const onPointerDown = () => {
-      clickTimeout = setTimeout(() => {}, 300);
-    };
-    const onPointerUp = () => {
-      clearTimeout(clickTimeout);
-      if (/* double click */ true) {
-        handleClick();
-      }
-    };
-
-    // Simple: just click to trigger
     const el = document.querySelector('.birthday-trigger') as HTMLDivElement | null;
     if (el) {
       el.addEventListener('click', handleClick);
@@ -61,7 +48,7 @@ export default function BirthdayPage() {
     return () => {
       if (el) el.removeEventListener('click', handleClick);
     };
-  }, [showConfetti]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-zinc-900 via-zinc-800 to-zinc-700 text-zinc-100 font-medium overflow-hidden relative">
@@ -106,7 +93,7 @@ export default function BirthdayPage() {
               className={`birthday-trigger group relative p-6 rounded-3xl border border-zinc-800/50 bg-zinc-900/50 backdrop-blur-sm transition-all duration-500 hover:translate-y-2 hover:bg-zinc-800/80 ${msg.delay > 0 ? 'fade-in' : ''} ${showConfetti ? 'animate-confetti' : ''}`}>
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-pink-500/20 flex items-center justify-center flex-shrink-0">
-                  <LucidIcon name="Heart" className="w-5 h-5 text-pink-400" />
+                  <Heart className="w-5 h-5 text-pink-400" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-zinc-500 line-clamp-2">{msg.text}</p>
