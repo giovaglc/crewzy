@@ -1,22 +1,190 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Layers } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2 } from 'lucide-react';
 import { useCareerStore } from '../career/store';
+import type { CareerModeType } from '../career/types';
+import PageHeader from '../components/PageHeader';
+import Modal from '../components/Modal';
 
 export default function CareerHome() {
-  const { drivers, teams, seasons, modes } = useCareerStore();
+  const { mode } = useParams();
   const nav = useNavigate();
-  const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'teams'>('home');
+  const modes = useCareerStore((s) => s.modes);
+  const drivers = useCareerStore((s) => s.drivers);
+  const teams = useCareerStore((s) => s.teams);
+  const seasons = useCareerStore((s) => s.seasons);
+  const activeModeId = useCareerStore((s) => s.activeModeId);
+  const switchMode = useCareerStore((s) => s.switchMode);
+  const createMode = useCareerStore((s) => s.createMode);
+  const deleteMode = useCareerStore((s) => s.deleteMode);
 
-  const myDrivers = drivers.filter((d: any) => d.role === 'driver');
-  const activeSeason = seasons.find((s: any) => s.isActive);
+  const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'teams'>('home');
+  const [open, setOpen] = useState(false);
+  const [mName, setMName] = useState('');
+  const [mTier, setMTier] = useState<'f1' | 'f2'>('f1');
+  const [mType, setMType] = useState<CareerModeType>('career');
+
+  const modeId = mode || activeModeId;
+  const modeDrivers = drivers.filter((d: any) => d.modeId === modeId);
+  const modeTeams = teams.filter((t: any) => t.modeId === modeId);
+  const modeSeasons = seasons.filter((s: any) => s.modeId === modeId);
+  const myDrivers = modeDrivers.filter((d: any) => d.role === 'driver');
+  const activeSeason = modeSeasons.find((s: any) => s.isActive);
+
+  const handleCreateMode = () => {
+    if (!mName.trim()) return;
+    createMode({
+      name: mName.trim(),
+      tier: mTier,
+      type: mType,
+      isActive: true,
+      maxDrivers: 20,
+      createdBy: 'user',
+    });
+    setOpen(false);
+    setMName('');
+  };
+
+  const handleDeleteMode = (id: string) => {
+    if (window.confirm('¿Eliminar este modo de carrera? Se borrarán todos sus datos.')) {
+      deleteMode(id);
+    }
+  };
+
+  const enterMode = (id: string) => {
+    switchMode(id);
+    nav(`/career/mode/${id}`);
+  };
+
+  // Vista de modos: al entrar al modo carrera se listan los modos creados
+  if (!mode && modes.length > 0) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Modo Carrera"
+          backTo="/"
+          subtitle="Tus campeonatos de carrera personalizados"
+          action={
+            <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => setOpen(true)}>
+              <Plus size={16} /> Nuevo Modo
+            </button>
+          }
+        />
+
+        {modes.length === 0 && (
+          <div className="card py-12 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-zinc-800 mx-auto mb-4">
+              <Play size={28} />
+            </div>
+            <p className="text-sm text-zinc-500">No hay modos de carrera creados.</p>
+            <button type="button" className="btn btn-primary mt-4" onClick={() => setOpen(true)}>
+              Crear Primer Modo
+            </button>
+          </div>
+        )}
+
+        <div className="space-y-3">
+          {modes.map((m) => {
+            const isActive = m.id === activeModeId;
+            const driverCount = drivers.filter((d: any) => d.modeId === m.id).length;
+            return (
+              <div
+                key={m.id}
+                className="card flex items-center justify-between gap-3 py-3 border-l-2 border-amber-400/50 cursor-pointer"
+                onClick={() => enterMode(m.id)}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-700 font-semibold text-zinc-200">
+                    {m.name[0]?.toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-zinc-100">{m.name}</p>
+                    <p className="text-xs text-zinc-500">
+                      {m.tier.toUpperCase()} · {driverCount} pilotos · {m.type}
+                    </p>
+                    <span className={`text-[10px] px-2 py-1 rounded bg-zinc-800/50 ${isActive ? 'text-green-400 border border-green-400/30' : 'text-zinc-500 border border-zinc-700/50'}`}>
+                      {isActive ? 'Activo' : 'Inactivo'}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      enterMode(m.id);
+                    }}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60"
+                  >
+                    <Play size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteMode(m.id);
+                    }}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <Modal open={open} onClose={() => setOpen(false)} title="Nuevo Modo de Carrera">
+          <div className="space-y-4">
+            <div>
+              <label className="label" htmlFor="mode-name">Nombre del Modo</label>
+              <input
+                id="mode-name"
+                className="input"
+                value={mName}
+                onChange={(e) => setMName(e.target.value)}
+                placeholder="Mi Carrera F1 2026"
+                maxLength={60}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="label" htmlFor="mode-tier">Categoría</label>
+                <div className="seg mt-1">
+                  <button type="button" onClick={() => setMTier('f1')} className={mTier === 'f1' ? 'active' : ''}>F1</button>
+                  <button type="button" onClick={() => setMTier('f2')} className={mTier === 'f2' ? 'active' : ''}>F2</button>
+                </div>
+              </div>
+              <div>
+                <label className="label" htmlFor="mode-type">Tipo de Modo</label>
+                <div className="seg mt-1">
+                  {(['career', 'championship', 'custom'] as const).map((t) => (
+                    <button key={t} type="button" onClick={() => setMType(t)} className={mType === t ? 'active' : ''}>
+                      {t === 'career' ? 'Carrera' : t === 'championship' ? 'Campeonato' : 'Personalizado'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button type="button" className="btn btn-primary w-auto py-3 px-6" onClick={handleCreateMode} disabled={!mName.trim()}>
+                Crear Modo
+              </button>
+            </div>
+          </div>
+        </Modal>
+      </div>
+    );
+  }
+
+  // Pantalla completa de gestión de un modo concreto (ej: /career/mode/:id)
 
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-zinc-500">Modo Carrera</p>
-          <h1 className="truncate text-[28px] font-bold tracking-tight text-zinc-100">Gestión de Pilotos</h1>
+          <h1 className="truncate text-[28px] font-bold tracking-tight text-zinc-100">{mode ? `Gestión: ${mode}` : 'Gestión de Pilotos'}</h1>
         </div>
         <div className="flex shrink-0 gap-2">
           <button type="button" className="btn btn-secondary h-10 px-3.5!" onClick={() => nav('/')}>
@@ -45,21 +213,6 @@ export default function CareerHome() {
 
       {tab === 'home' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div
-            className="card p-4 cursor-pointer"
-            onClick={() => nav('/career/modes')}
-          >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/10 text-amber-400 ring-1 ring-amber-400/20">
-                <Layers size={16} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">Modos de Carrera</p>
-                <p className="text-xl font-semibold text-zinc-100">{modes?.length || 0}</p>
-              </div>
-            </div>
-            <p className="mt-2 text-xs text-zinc-500">Gestiona múltiples campeonatos de carrera.</p>
-          </div>
           <div className="card p-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-400/10 text-amber-400 ring-1 ring-amber-400/20">
@@ -89,7 +242,7 @@ export default function CareerHome() {
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500">Equipos</p>
-                <p className="text-xl font-semibold text-zinc-100">{teams.length}</p>
+                <p className="text-xl font-semibold text-zinc-100">{modeTeams.length}</p>
               </div>
             </div>
           </div>
@@ -104,12 +257,12 @@ export default function CareerHome() {
               <Plus size={14} /> Nuevo
             </button>
           </div>
-          {drivers.length === 0 && (
+          {modeDrivers.length === 0 && (
             <p className="py-8 text-center text-sm text-zinc-500">No hay pilotos creados. Crea tu primer piloto.</p>
           )}
           <div className="space-y-2">
-            {drivers.map((d: any) => (
-              <div key={d.id} className="card flex items-center justify-between gap-3 py-3">
+            {modeDrivers.map((d: any) => (
+              <div key={d.id} className="card flex items-center justify-between gap-3 py-3" onClick={() => nav(`/career/driver/${d.id}`)} role="button" tabIndex={0}>
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-700 font-semibold text-zinc-200">
                     {d.name[0]?.toUpperCase()}
@@ -121,9 +274,7 @@ export default function CareerHome() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span
-                    className={`chip ${d.status === 'active' ? 'chip-open' : d.status === 'free_agent' ? 'chip-closed' : 'chip-cancelled'}`}
-                  >
+                  <span className={`chip ${d.status === 'active' ? 'chip-open' : d.status === 'free_agent' ? 'chip-closed' : 'chip-cancelled'}`}>
                     {d.status === 'active' ? 'Activo' : d.status === 'free_agent' ? 'Agente Libre' : 'Retirado'}
                   </span>
                   <ArrowRight size={16} className="shrink-0 text-zinc-600" />
@@ -136,13 +287,18 @@ export default function CareerHome() {
 
       {tab === 'seasons' && (
         <div className="space-y-4">
-          <h2 className="section-title">Temporadas</h2>
-          {seasons.length === 0 && (
+          <div className="flex items-center justify-between">
+            <h2 className="section-title">Temporadas</h2>
+            <button type="button" className="btn btn-secondary px-3 py-1.5 text-xs" onClick={() => nav('/career/seasons')}>
+              <Plus size={14} /> Nueva
+            </button>
+          </div>
+          {modeSeasons.length === 0 && (
             <p className="py-8 text-center text-sm text-zinc-500">No hay temporadas creadas.</p>
           )}
           <div className="space-y-2">
-            {seasons.map((s: any) => (
-              <div key={s.id} className="card flex items-center justify-between gap-3 py-3">
+            {modeSeasons.map((s: any) => (
+              <div key={s.id} className="card flex items-center justify-between gap-3 py-3" onClick={() => nav(`/career/season/${s.id}`)} role="button" tabIndex={0}>
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-zinc-100">{s.name} · {s.year}</p>
                   <p className="text-xs text-zinc-500">{s.tier.toUpperCase()} · {s.isActive ? 'Activa' : 'Finalizada'}</p>
@@ -156,12 +312,17 @@ export default function CareerHome() {
 
       {tab === 'teams' && (
         <div className="space-y-4">
-          <h2 className="section-title">Equipos</h2>
-          {teams.length === 0 && (
+          <div className="flex items-center justify-between">
+            <h2 className="section-title">Equipos</h2>
+            <button type="button" className="btn btn-secondary px-3 py-1.5 text-xs" onClick={() => nav('/career/teams')}>
+              <Plus size={14} /> Nuevo
+            </button>
+          </div>
+          {modeTeams.length === 0 && (
             <p className="py-8 text-center text-sm text-zinc-500">No hay equipos creados.</p>
           )}
           <div className="space-y-2">
-            {teams.map((t: any) => (
+            {modeTeams.map((t: any) => (
               <div key={t.id} className="card flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-zinc-100">{t.name}</p>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
 import type { CareerModeType } from '../career/types';
-import { Plus, ChevronRight, Play } from 'lucide-react';
+import { Plus, Play } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
@@ -45,6 +45,11 @@ export default function CareerModes() {
     }
   };
 
+  const enterMode = (id: string) => {
+    switchMode(id);
+    nav(`/career/mode/${id}`);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -76,7 +81,7 @@ export default function CareerModes() {
             const isActive = m.id === activeModeId;
             const driverCount = useCareerStore.getState().drivers.filter((d) => d.modeId === m.id).length;
             return (
-              <div key={m.id} className="card flex items-center justify-between gap-3 py-3 border-l-2 border-amber-400/50 cursor-pointer" onClick={() => switchMode(m.id)}>
+              <div key={m.id} className="card flex items-center justify-between gap-3 py-3 border-l-2 border-amber-400/50 cursor-pointer" onClick={() => enterMode(m.id)}>
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-700 font-semibold text-zinc-200">
                     {m.name[0]?.toUpperCase()}
@@ -96,11 +101,11 @@ export default function CareerModes() {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      nav(`/career?mode=${m.id}`);
+                      enterMode(m.id);
                     }}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60"
                   >
-                    <ChevronRight size={16} />
+                    <Play size={16} />
                   </button>
                   <button
                     type="button"

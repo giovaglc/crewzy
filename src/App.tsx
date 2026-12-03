@@ -103,6 +103,8 @@ export default function App() {
           <Route path="/bets/:id" element={<BetDetail />} />
           <Route path="/meetups/:id" element={<MeetupDetail />} />
           <Route path="/career" element={<CareerHome />} />
+          <Route path="/career/modes" element={<CareerModes />} />
+          <Route path="/career/mode/:id" element={<CareerHome />} />
           <Route path="/career/create-driver" element={<CreateDriver />} />
           <Route path="/career/driver/:id" element={<CareerDriver />} />
           <Route path="/career/seasons" element={<CareerSeasons />} />
