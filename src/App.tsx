@@ -7,6 +7,16 @@ import Onboarding from './pages/Onboarding';
 import Auth from './pages/Auth';
 import Birthday from './pages/Birthday';
 import MeetupDetail from './pages/MeetupDetail';
+import CareerHome from './pages/CareerHome';
+import CreateDriver from './pages/CreateDriver';
+import CareerDriver from './pages/CareerDriver';
+import CareerSeasons from './pages/CareerSeasons';
+import CareerSeason from './pages/CareerSeason';
+import CreateRace from './pages/CreateRace';
+import CareerRace from './pages/CareerRace';
+import CareerTeams from './pages/CareerTeams';
+import CareerMarket from './pages/CareerMarket';
+import CareerNews from './pages/CareerNews';
 
 const Home = lazy(() => import('./pages/Home'));
 const GroupDetail = lazy(() => import('./pages/GroupDetail'));
@@ -91,6 +101,16 @@ export default function App() {
           <Route path="/groups/:id/bets" element={<Bets />} />
           <Route path="/bets/:id" element={<BetDetail />} />
           <Route path="/meetups/:id" element={<MeetupDetail />} />
+          <Route path="/career" element={<CareerHome />} />
+          <Route path="/career/create-driver" element={<CreateDriver />} />
+          <Route path="/career/driver/:id" element={<CareerDriver />} />
+          <Route path="/career/seasons" element={<CareerSeasons />} />
+          <Route path="/career/season/:id" element={<CareerSeason />} />
+          <Route path="/career/race/create" element={<CreateRace />} />
+          <Route path="/career/race/:id" element={<CareerRace />} />
+          <Route path="/career/teams" element={<CareerTeams />} />
+          <Route path="/career/market" element={<CareerMarket />} />
+          <Route path="/career/news" element={<CareerNews />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/legal" element={<Legal />} />
           <Route path="/birthday" element={<Birthday />} />
