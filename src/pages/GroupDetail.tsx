@@ -207,7 +207,7 @@ export default function GroupDetail() {
               </button>
             )}
             {!group.disableChampionships && (
-              <button className="btn btn-secondary flex-1" onClick={() => nav('/career/modes')}>
+              <button className="btn btn-secondary flex-1" onClick={() => nav(`/career/modes?group=${group.id}`)}>
                 <Flag size={16} /> Carrera
               </button>
             )}

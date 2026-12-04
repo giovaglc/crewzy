@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot, Flag } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 import { useStore } from '../store';
@@ -8,6 +8,8 @@ import Modal from '../components/Modal';
 export default function CareerHome() {
   const { mode } = useParams();
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
+  const groupId = searchParams.get('group') ?? undefined;
   const modes = useCareerStore((s) => s.modes);
   const drivers = useCareerStore((s) => s.drivers);
   const teams = useCareerStore((s) => s.teams);
@@ -27,8 +29,9 @@ export default function CareerHome() {
   const [mName, setMName] = useState('');
   const [participants, setParticipants] = useState<string[]>([]);
 
+  const group = groups.find((g) => g.id === groupId);
   const myGroupsHome = groups.filter((g) => g.members.some((m) => m.userId === currentUser?.id));
-  const myMemberIdsHome = myGroupsHome.flatMap((g) => g.members.map((m) => m.userId));
+  const myMemberIdsHome = group ? group.members.map((m) => m.userId) : myGroupsHome.flatMap((g) => g.members.map((m) => m.userId));
 
   const modeId = mode || activeModeId || '';
   const modeDrivers = drivers.filter((d: any) => d.modeId === modeId);
