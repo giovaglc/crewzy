@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot, Flag } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 import { useStore } from '../store';
-import type { CareerModeType } from '../career/types';
 import Modal from '../components/Modal';
 
 export default function CareerHome() {
@@ -25,8 +24,6 @@ export default function CareerHome() {
   const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'settings'>('home');
   const [open, setOpen] = useState(false);
   const [mName, setMName] = useState('');
-  const [mTier, setMTier] = useState<'f1' | 'f2'>('f1');
-  const [mType, setMType] = useState<CareerModeType>('career');
 
   const modeId = mode || activeModeId || '';
   const modeDrivers = drivers.filter((d: any) => d.modeId === modeId);
@@ -39,8 +36,8 @@ export default function CareerHome() {
     if (!mName.trim()) return;
     createMode({
       name: mName.trim(),
-      tier: mTier,
-      type: mType,
+      tier: 'f1',
+      type: 'career',
       isActive: true,
       maxDrivers: 20,
       createdBy: 'user',
@@ -160,25 +157,6 @@ export default function CareerHome() {
                 placeholder="Mi Carrera F1 2026"
                 maxLength={60}
               />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="label" htmlFor="mode-tier">Categoría</label>
-                <div className="seg mt-1">
-                  <button type="button" onClick={() => setMTier('f1')} className={mTier === 'f1' ? 'active' : ''}>F1</button>
-                  <button type="button" onClick={() => setMTier('f2')} className={mTier === 'f2' ? 'active' : ''}>F2</button>
-                </div>
-              </div>
-              <div>
-                <label className="label" htmlFor="mode-type">Tipo de Modo</label>
-                <div className="seg mt-1">
-                  {(['career', 'championship', 'custom'] as const).map((t) => (
-                    <button key={t} type="button" onClick={() => setMType(t)} className={mType === t ? 'active' : ''}>
-                      {t === 'career' ? 'Carrera' : t === 'championship' ? 'Campeonato' : 'Personalizado'}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </div>
             <div className="flex justify-end">
               <button type="button" className="btn btn-primary w-auto py-3 px-6" onClick={handleCreateMode} disabled={!mName.trim()}>
