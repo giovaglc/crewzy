@@ -4,7 +4,6 @@ import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot
 import { useCareerStore } from '../career/store';
 import { useStore } from '../store';
 import type { CareerModeType } from '../career/types';
-import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
 export default function CareerHome() {
@@ -71,16 +70,20 @@ export default function CareerHome() {
   if (!mode && modes.length > 0) {
     return (
       <div className="space-y-6">
-        <PageHeader
-          title="Modo Carrera"
-          backTo="/"
-          subtitle="Tus campeonatos de carrera personalizados"
-          action={
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm text-zinc-500">Modo Carrera</p>
+            <h1 className="truncate text-[28px] font-bold tracking-tight text-zinc-100">Tus Campeonatos</h1>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" className="btn btn-secondary h-10 px-3.5!" onClick={exitToGroup} aria-label="Salir al grupo">
+              <ArrowLeft size={18} /> Salir
+            </button>
             <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => setOpen(true)}>
               <Plus size={16} /> Nuevo Modo
             </button>
-          }
-        />
+          </div>
+        </div>
 
         {modes.length === 0 && (
           <div className="card py-12 text-center">
