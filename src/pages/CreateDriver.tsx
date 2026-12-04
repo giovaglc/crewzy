@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useCareerStore } from '../career/store';
+import { useStore } from '../store';
 import PageHeader from '../components/PageHeader';
 
 const NATIONALITIES = ['España', 'Reino Unido', 'Alemania', 'Italia', 'Francia', 'Países Bajos', 'Mónaco', 'Australia', 'Finlandia', 'Brasil'];
@@ -9,7 +10,9 @@ const NATIONALITIES = ['España', 'Reino Unido', 'Alemania', 'Italia', 'Francia'
 export default function CreateDriver() {
   const nav = useNavigate();
   const createDriver = useCareerStore((s) => s.createDriver);
+  const drivers = useCareerStore((s) => s.drivers);
   const activeModeId = useCareerStore((s) => s.activeModeId);
+  const currentUser = useStore((s) => s.currentUser);
 
   const [step, setStep] = useState<'info' | 'team' | 'summary'>('info');
   const [name, setName] = useState('');
@@ -24,9 +27,17 @@ export default function CreateDriver() {
 
   const handleCreateDriver = () => {
     if (!name.trim() || !number.trim()) return;
+    // Una persona solo puede crear un piloto por modo
+    const existing = drivers.find(
+      (d) => d.modeId === (activeModeId || '') && d.userId === (currentUser?.id ?? '')
+    );
+    if (existing) {
+      nav(`/career/driver/${existing.id}`);
+      return;
+    }
     const driver = createDriver({
       modeId: activeModeId || '',
-      userId: '',
+      userId: currentUser?.id || '',
       name: name.trim(),
       nickname: nickname.trim() || undefined,
       nationality,
