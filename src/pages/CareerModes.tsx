@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
+import { useStore } from '../store';
 import { Plus, Play } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -12,9 +13,16 @@ export default function CareerModes() {
   const deleteMode = useCareerStore((s) => s.deleteMode);
   const activeModeId = useCareerStore((s) => s.activeModeId);
   const nav = useNavigate();
+  const users = useStore((s) => s.users);
+  const groups = useStore((s) => s.groups);
+  const currentUser = useStore((s) => s.currentUser);
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
+  const [participants, setParticipants] = useState<string[]>([]);
+
+  const myGroups = groups.filter((g) => g.members.some((m) => m.userId === currentUser?.id));
+  const myMemberIds = myGroups.flatMap((g) => g.members.map((m) => m.userId));
 
   const handleCreateMode = () => {
     if (!name.trim()) return;
@@ -25,9 +33,11 @@ export default function CareerModes() {
       isActive: true,
       maxDrivers: 20,
       createdBy: 'user',
+      participants: participants.length > 0 ? participants : [currentUser?.id ?? ''],
     });
     setOpen(false);
     setName('');
+    setParticipants([]);
   };
 
   const handleDeleteMode = (id: string) => {
@@ -127,6 +137,23 @@ export default function CareerModes() {
               placeholder="Mi Carrera F1 2026"
               maxLength={60}
             />
+          </div>
+          <div>
+            <label className="label">Participantes</label>
+            {myMemberIds.length === 0 && <p className="text-xs text-zinc-500">No se encontraron grupos para este usuario.</p>}
+            <div className="space-y-2">
+              {myMemberIds.map((uid) => (
+                <label key={uid} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-amber-400"
+                    checked={participants.includes(uid)}
+                    onChange={(e) => setParticipants(e.target.checked ? [...participants, uid] : participants.filter((p) => p !== uid))}
+                  />
+                  {users.find((u) => u.id === uid)?.name ?? uid}
+                </label>
+              ))}
+            </div>
           </div>
           <div className="flex justify-end">
             <button type="button" className="btn btn-primary w-auto py-3 px-6" onClick={handleCreateMode} disabled={!name.trim()}>

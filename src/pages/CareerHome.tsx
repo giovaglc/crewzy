@@ -20,10 +20,15 @@ export default function CareerHome() {
   const generateF12022Grid = useCareerStore((s) => s.generateF12022Grid);
   const currentUser = useStore((s) => s.currentUser);
   const groups = useStore((s) => s.groups);
+  const users = useStore((s) => s.users);
 
   const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'settings'>('home');
   const [open, setOpen] = useState(false);
   const [mName, setMName] = useState('');
+  const [participants, setParticipants] = useState<string[]>([]);
+
+  const myGroupsHome = groups.filter((g) => g.members.some((m) => m.userId === currentUser?.id));
+  const myMemberIdsHome = myGroupsHome.flatMap((g) => g.members.map((m) => m.userId));
 
   const modeId = mode || activeModeId || '';
   const modeDrivers = drivers.filter((d: any) => d.modeId === modeId);
@@ -41,9 +46,11 @@ export default function CareerHome() {
       isActive: true,
       maxDrivers: 20,
       createdBy: 'user',
+      participants: participants.length > 0 ? participants : [currentUser?.id ?? ''],
     });
     setOpen(false);
     setMName('');
+    setParticipants([]);
   };
 
   const handleDeleteMode = (id: string) => {
@@ -157,6 +164,23 @@ export default function CareerHome() {
                 placeholder="Mi Carrera F1 2026"
                 maxLength={60}
               />
+            </div>
+            <div>
+              <label className="label">Participantes</label>
+              {myMemberIdsHome.length === 0 && <p className="text-xs text-zinc-500">No se encontraron grupos para este usuario.</p>}
+              <div className="space-y-2">
+                {myMemberIdsHome.map((uid) => (
+                  <label key={uid} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-amber-400"
+                      checked={participants.includes(uid)}
+                      onChange={(e) => setParticipants(e.target.checked ? [...participants, uid] : participants.filter((p) => p !== uid))}
+                    />
+                    {users.find((u) => u.id === uid)?.name ?? uid}
+                  </label>
+                ))}
+              </div>
             </div>
             <div className="flex justify-end">
               <button type="button" className="btn btn-primary w-auto py-3 px-6" onClick={handleCreateMode} disabled={!mName.trim()}>

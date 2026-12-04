@@ -15,6 +15,7 @@ export interface CareerMode {
   maxDrivers: number;
   createdAt: number;
   createdBy: string;
+  participants?: string[]; // userIds de los integrantes que participan
 }
 
 export interface CareerDriver {
