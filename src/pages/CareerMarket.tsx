@@ -1,17 +1,28 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { Users, RefreshCw, ArrowLeft } from 'lucide-react';
+import { RefreshCw, ArrowLeft, Handshake } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 
 export default function CareerMarket() {
   const drivers = useCareerStore((s) => s.drivers);
   const teams = useCareerStore((s) => s.teams);
   const contracts = useCareerStore((s) => s.contracts);
+  const signFreeAgent = useCareerStore((s) => s.signFreeAgent);
   const nav = useNavigate();
 
-  const freeAgents = drivers.filter((d: any) => d.status === 'free_agent');
+  const freeAgents = drivers.filter((d: any) => d.status === 'free_agent' || (d.isAI && !d.teamId));
   const [tab, setTab] = useState<'market' | 'contracts'>('market');
+
+  const handleSign = (driver: any) => {
+    const modeTeams = teams.filter((t: any) => t.modeId === driver.modeId);
+    const target = modeTeams
+      .filter((t: any) => !t.driver1Id || !t.driver2Id)
+      .sort((a: any, b: any) => b.currentBudget - a.currentBudget)[0];
+    if (!target) return;
+    const salary = Math.min(Math.round((driver.skillLevel ?? 80) * 100000), target.currentBudget);
+    signFreeAgent(target.id, driver.id, '', salary);
+  };
 
   return (
     <div className="space-y-6">
@@ -66,8 +77,8 @@ export default function CareerMarket() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-amber-400 font-medium">Disponible</span>
-                  <button type="button" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-800/60">
-                    <Users size={16} />
+                  <button type="button" className="btn btn-primary px-3 py-1.5 text-xs" onClick={() => handleSign(d)}>
+                    <Handshake size={14} /> Fichar
                   </button>
                 </div>
               </div>

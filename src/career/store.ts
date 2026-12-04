@@ -319,6 +319,48 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     });
   },
 
+  // Firma manual (usuario) de un agente libre a un equipo
+  signFreeAgent: (teamId, driverId, seasonId, salary) => {
+    const state = get();
+    const driver = state.drivers.find((d) => d.id === driverId);
+    const team = state.teams.find((t) => t.id === teamId);
+    if (!driver || !team) return;
+    const modeId = team.modeId;
+    set((s) => ({
+      drivers: s.drivers.map((d) =>
+        d.id === driverId ? { ...d, teamId, status: 'active' as const, role: 'driver' as const } : d
+      ),
+      teams: s.teams.map((t) =>
+        t.id === teamId
+          ? { ...t, driver1Id: t.driver1Id || driverId, driver2Id: t.driver2Id || driverId }
+          : t
+      ),
+      contracts: [
+        ...s.contracts,
+        {
+          id: uid(),
+          modeId,
+          driverId,
+          teamId,
+          seasonId,
+          salary,
+          startDate: Date.now(),
+          endDate: Date.now() + 365 * 24 * 60 * 60 * 1000,
+          status: 'active',
+        },
+      ],
+    }));
+    get().addNews({
+      modeId,
+      title: `${driver.name} fichado por ${team.name}`,
+      body: `${team.name} ficha a ${driver.name} para la temporada actual.`,
+      type: 'transfer',
+      relatedDriverId: driverId,
+      relatedTeamId: teamId,
+      seasonId,
+    });
+  },
+
   // ---------- SALARIES ----------
   paySalary: (driverId, seasonId, amount) => {
     const state = get();

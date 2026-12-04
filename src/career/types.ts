@@ -209,6 +209,9 @@ export interface CareerActions {
   // AI vacancy fill
   fillTeamVacancy: (teamId: string, seasonId: string) => void;
 
+  // Sign a free agent into a team (user-driven hiring)
+  signFreeAgent: (teamId: string, driverId: string, seasonId: string, salary: number) => void;
+
   // News
   addNews: (n: Omit<CareerNews, 'id' | 'createdAt'>) => void;
   generateNews: (modeId: string, type: CareerNews['type'], title: string, body: string, relatedDriverId?: string, relatedTeamId?: string, seasonId?: string) => void;
