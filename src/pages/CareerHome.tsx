@@ -6,7 +6,7 @@ import { useStore } from '../store';
 import Modal from '../components/Modal';
 
 export default function CareerHome() {
-  const { mode } = useParams();
+  const { id: mode } = useParams();
   const nav = useNavigate();
   const [searchParams] = useSearchParams();
   const groupId = searchParams.get('group') ?? undefined;

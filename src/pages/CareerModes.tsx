@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
 import { useStore } from '../store';
-import { Plus, Play } from 'lucide-react';
+import { Plus, Play, Trash2 } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
 
@@ -119,7 +119,7 @@ export default function CareerModes() {
                     }}
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
                   >
-                    <Plus size={16} />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               </div>
