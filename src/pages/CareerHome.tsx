@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot, Flag } from 'lucide-react';
 import { useCareerStore } from '../career/store';
+import { useStore } from '../store';
 import type { CareerModeType } from '../career/types';
 import PageHeader from '../components/PageHeader';
 import Modal from '../components/Modal';
@@ -19,6 +20,8 @@ export default function CareerHome() {
   const deleteMode = useCareerStore((s) => s.deleteMode);
   const generateAIDriversForMode = useCareerStore((s) => s.generateAIDriversForMode);
   const generateF12022Grid = useCareerStore((s) => s.generateF12022Grid);
+  const currentUser = useStore((s) => s.currentUser);
+  const groups = useStore((s) => s.groups);
 
   const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'settings'>('home');
   const [open, setOpen] = useState(false);
@@ -56,6 +59,12 @@ export default function CareerHome() {
   const enterMode = (id: string) => {
     switchMode(id);
     nav(`/career/mode/${id}`);
+  };
+
+  const exitToGroup = () => {
+    const group = groups.find((g) => g.members.some((m) => m.userId === currentUser?.id));
+    if (group) nav(`/groups/${group.id}`);
+    else nav('/');
   };
 
   // Vista de modos: al entrar al modo carrera se listan los modos creados
@@ -192,10 +201,20 @@ export default function CareerHome() {
           <button
             type="button"
             className="btn btn-secondary h-10 px-3.5!"
-            onClick={() => (mode ? nav(-1) : nav('/'))}
+            onClick={exitToGroup}
             aria-label="Salir al grupo"
           >
             <ArrowLeft size={18} /> Salir
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary h-10 px-3.5!"
+            onClick={() => {
+              setMName('');
+              setOpen(true);
+            }}
+          >
+            <Plus size={16} /> Nuevo Modo
           </button>
           <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => nav('/career/create-driver')}>
             <User size={18} /> Nuevo Piloto
