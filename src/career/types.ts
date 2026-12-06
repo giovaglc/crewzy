@@ -222,7 +222,7 @@ export interface CareerActions {
   updateSettings: (modeId: string, patch: Partial<CareerSettings>) => void;
 
   // F1 2022
-  generateF12022Grid: (modeId: string) => void;
+  generateF12022Grid: (modeId: string, seasonName?: string) => void;
 
   // Utils
   loadCareerData: () => Promise<void>;

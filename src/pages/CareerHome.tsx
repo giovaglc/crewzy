@@ -28,6 +28,8 @@ export default function CareerHome() {
   const [open, setOpen] = useState(false);
   const [mName, setMName] = useState('');
   const [participants, setParticipants] = useState<string[]>([]);
+  const [seasonOpen, setSeasonOpen] = useState(false);
+  const [seasonName, setSeasonName] = useState('Temporada 2022');
 
   const group = groups.find((g) => g.id === groupId);
   const myGroupsHome = groups.filter((g) => g.members.some((m) => m.userId === currentUser?.id));
@@ -60,6 +62,12 @@ export default function CareerHome() {
     if (window.confirm('¿Eliminar este modo de carrera? Se borrarán todos sus datos.')) {
       deleteMode(id);
     }
+  };
+
+  const handleAddSeason = () => {
+    generateF12022Grid(modeId, seasonName);
+    setSeasonOpen(false);
+    setSeasonName('Temporada 2022');
   };
 
   const enterMode = (id: string) => {
@@ -356,7 +364,7 @@ export default function CareerHome() {
             <button type="button" className="btn btn-secondary w-full" onClick={() => generateAIDriversForMode(modeId)}>
               <Bot size={16} /> Añadir pilotos IA
             </button>
-            <button type="button" className="btn btn-secondary w-full" onClick={() => generateF12022Grid(modeId)}>
+            <button type="button" className="btn btn-secondary w-full" onClick={() => { setSeasonName('Temporada 2022'); setSeasonOpen(true); }}>
               <Flag size={16} /> Añadir temporada F1 2022
             </button>
           </div>
@@ -365,6 +373,27 @@ export default function CareerHome() {
           </button>
         </div>
       )}
+
+      <Modal open={seasonOpen} onClose={() => setSeasonOpen(false)} title="Nueva Temporada F1 2022">
+        <div className="space-y-4">
+          <div>
+            <label className="label" htmlFor="season-name">Nombre de la Temporada</label>
+            <input
+              id="season-name"
+              className="input"
+              value={seasonName}
+              onChange={(e) => setSeasonName(e.target.value)}
+              placeholder="Temporada 2022"
+              maxLength={60}
+            />
+          </div>
+          <div className="flex justify-end">
+            <button type="button" className="btn btn-primary w-auto py-3 px-6" onClick={handleAddSeason}>
+              Añadir Temporada
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

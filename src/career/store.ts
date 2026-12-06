@@ -465,7 +465,7 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
   },
 
   // ---------- F1 2022 ----------
-  generateF12022Grid: (modeId) => {
+  generateF12022Grid: (modeId: string, seasonName?: string) => {
     const state = get();
     const existingTeams = state.teams.filter((t) => t.modeId === modeId);
     if (existingTeams.length > 0) return;
@@ -529,12 +529,12 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
       });
     });
 
-    // Crear temporada 2022
+    // Crear temporada
     get().createSeason({
       modeId,
       year: 2022,
       tier: 'f1',
-      name: 'Temporada 2022',
+      name: seasonName?.trim() || 'Temporada 2022',
       isActive: true,
     });
 
