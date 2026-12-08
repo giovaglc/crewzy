@@ -432,6 +432,51 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     });
   },
 
+  // Evaluación del jefe de equipo
+  evaluateTeamPrincipal: (modeId, teamId, rating, comment) => {
+    const state = get();
+    const team = state.teams.find((t) => t.id === teamId);
+    if (!team) return;
+    const cleanComment = (comment || '').trim();
+    const cleanRating = Math.max(1, Math.min(10, Math.round(rating) || 5));
+
+    const existing = state.settings.find((s) => s.modeId === modeId);
+    if (existing) {
+      set((s) => ({
+        settings: s.settings.map((st) =>
+          st.modeId === modeId ? { ...st, teamPrincipal: cleanComment, teamPrincipalRating: cleanRating } : st
+        ),
+      }));
+    } else {
+      set((s) => ({
+        settings: [
+          ...s.settings,
+          {
+            id: uid(),
+            modeId,
+            aiDifficulty: 'medium',
+            autoGenerateNews: true,
+            autoGenerateRivalries: true,
+            raceLength: 'medium',
+            pointsSystem: 'f1',
+            teamPrincipal: cleanComment,
+            teamPrincipalRating: cleanRating,
+            createdAt: Date.now(),
+          },
+        ],
+      }));
+    }
+
+    get().addNews({
+      modeId,
+      title: 'Evaluación del jefe de equipo',
+      body: `${team.name}: ${cleanComment || `Calificación ${cleanRating}/10`}`,
+      type: 'general',
+      relatedTeamId: teamId,
+      seasonId: '',
+    });
+  },
+
   // ---------- SALARIES ----------
   paySalary: (driverId, seasonId, amount) => {
     const state = get();

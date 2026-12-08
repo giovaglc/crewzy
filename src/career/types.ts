@@ -153,6 +153,8 @@ export interface CareerSettings {
   autoGenerateRivalries: boolean;
   raceLength: 'short' | 'medium' | 'long';
   pointsSystem: 'f1' | 'custom';
+  teamPrincipal?: string;
+  teamPrincipalRating?: number;
   createdAt: number;
 }
 
@@ -216,6 +218,9 @@ export interface CareerActions {
 
   // Season evaluation: fichajes según el rendimiento del piloto en la temporada
   evaluateSeasonAndSign: (modeId: string, seasonId: string) => void;
+
+  // Evaluación del jefe de equipo
+  evaluateTeamPrincipal: (modeId: string, teamId: string, rating: number, comment: string) => void;
 
   // Sign a free agent into a team (user-driven hiring)
   signFreeAgent: (teamId: string, driverId: string, seasonId: string, salary: number) => void;

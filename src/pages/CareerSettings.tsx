@@ -31,16 +31,27 @@ export default function CareerSettings() {
   const activeModeId = useCareerStoreRaw((s) => s.activeModeId);
   const createSettings = useCareerStoreRaw((s) => s.createSettings);
   const updateSettings = useCareerStoreRaw((s) => s.updateSettings);
+  const teams = useCareerStoreRaw((s) => s.teams);
+  const evaluateTeamPrincipal = useCareerStoreRaw((s) => s.evaluateTeamPrincipal);
 
   const mode = modes.find((m) => m.id === activeModeId);
   const settings: CareerSettings | undefined = settingsList.find((s) => s.modeId === (mode?.id ?? activeModeId));
+  const modeTeams = teams.filter((t) => t.modeId === (mode?.id ?? activeModeId));
+  const teamId = modeTeams[0]?.id ?? '';
 
   const [aiDifficulty, setAiDifficulty] = useState<AIDifficulty>(settings?.aiDifficulty ?? 'medium');
   const [raceLength, setRaceLength] = useState<'short' | 'medium' | 'long'>(settings?.raceLength ?? 'medium');
   const [pointsSystem, setPointsSystem] = useState<'f1' | 'custom'>(settings?.pointsSystem ?? 'f1');
   const [autoNews, setAutoNews] = useState(settings?.autoGenerateNews ?? true);
   const [autoRivalries, setAutoRivalries] = useState(settings?.autoGenerateRivalries ?? true);
+  const [teamPrincipalRating, setTeamPrincipalRating] = useState<number>(settings?.teamPrincipalRating ?? 5);
+  const [teamPrincipalComment, setTeamPrincipalComment] = useState<string>(settings?.teamPrincipal ?? '');
   const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const handleEvaluateTeamPrincipal = () => {
+    if (!mode || !teamId) return;
+    evaluateTeamPrincipal(mode.id, teamId, teamPrincipalRating, teamPrincipalComment);
+  };
 
   const handleSave = () => {
     if (!mode) return;
@@ -142,6 +153,43 @@ export default function CareerSettings() {
             <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${autoRivalries ? 'left-5' : 'left-0.5'}`} />
           </button>
         </label>
+      </div>
+
+      <div className="card space-y-4">
+        <h3 className="flex items-center gap-2 font-semibold text-zinc-200">
+          <Brain size={16} /> Jefe de Equipo
+        </h3>
+        {modeTeams.length === 0 && <p className="text-xs text-zinc-500">No hay equipos en este modo.</p>}
+        <div>
+          <label className="label">Evaluación del jefe de equipo</label>
+          <div className="flex items-center gap-3">
+            <input
+              type="range"
+              min={1}
+              max={10}
+              value={teamPrincipalRating}
+              onChange={(e) => setTeamPrincipalRating(parseInt(e.target.value, 10))}
+              className="w-full accent-amber-400"
+              aria-label="Evaluación del jefe de equipo"
+            />
+            <span className="text-sm font-semibold text-zinc-100">{teamPrincipalRating}/10</span>
+          </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="team-principal-comment">Comentario</label>
+          <textarea
+            id="team-principal-comment"
+            className="input"
+            rows={2}
+            value={teamPrincipalComment}
+            onChange={(e) => setTeamPrincipalComment(e.target.value)}
+            placeholder="Ej: Gran confianza en el piloto..."
+            maxLength={200}
+          />
+        </div>
+        <button type="button" className="btn btn-secondary w-full" onClick={handleEvaluateTeamPrincipal}>
+          <Brain size={16} /> Evaluar Jefe de Equipo
+        </button>
       </div>
 
       <button type="button" className="btn btn-primary w-full py-3" onClick={() => setConfirmOpen(true)}>
