@@ -139,7 +139,7 @@ export interface CareerNews {
   modeId: string;
   title: string;
   body: string;
-  type: 'transfer' | 'race' | 'rivalry' | 'contract' | 'general';
+  type: 'transfer' | 'race' | 'rivalry' | 'contract' | 'general' | 'social';
   relatedDriverId?: string;
   relatedTeamId?: string;
   seasonId: string;
@@ -228,6 +228,9 @@ export interface CareerActions {
   // News
   addNews: (n: Omit<CareerNews, 'id' | 'createdAt'>) => void;
   generateNews: (modeId: string, type: CareerNews['type'], title: string, body: string, relatedDriverId?: string, relatedTeamId?: string, seasonId?: string) => void;
+
+  // Press & social media
+  generateSocialPosts: (modeId: string, seasonId: string, driverId?: string) => void;
 
   // Settings
   createSettings: (s: Omit<CareerSettings, 'createdAt'>) => CareerSettings;

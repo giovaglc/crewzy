@@ -569,6 +569,37 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     });
   },
 
+  // Prensa y redes sociales: generar publicaciones a partir de eventos del modo
+  generateSocialPosts: (modeId, seasonId, driverId) => {
+    const state = get();
+    const driver = driverId ? state.drivers.find((d) => d.id === driverId) : null;
+    const team = driver?.teamId ? state.teams.find((t) => t.id === driver.teamId) : null;
+
+    const posts: { title: string; body: string }[] = [];
+    if (driver && team) {
+      posts.push(
+        { title: `${driver.name} impulsa a ${team.name}`, body: `La escudería ${team.name} comunica su apoyo total al piloto ${driver.name} en esta nueva temporada.` },
+        { title: 'Rivalidad en el paddock', body: `Los equipos se preparan para una nueva temporada con ${driver.name} al frente.` }
+      );
+    }
+    posts.push(
+      { title: 'Noticia de mercado', body: 'El mercado de la temporada está abierto con varios equipos evaluando opciones.' },
+      { title: 'Hilo de opinión', body: 'La nueva temporada promete emoción: estrategia y velocidad al máximo nivel.' }
+    );
+
+    posts.forEach((p) => {
+      get().addNews({
+        modeId,
+        title: p.title,
+        body: p.body,
+        type: 'social',
+        relatedDriverId: driverId || undefined,
+        relatedTeamId: team?.id || undefined,
+        seasonId: seasonId || '',
+      });
+    });
+  },
+
   // ---------- SETTINGS ----------
   createSettings: (s) => {
     const settings: CareerSettings = { ...s, createdAt: Date.now() };
