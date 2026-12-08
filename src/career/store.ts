@@ -12,6 +12,7 @@ import type {
   CareerNews,
   CareerSettings,
   CareerMode,
+  CareerGame,
   DriverTier,
   AIDifficulty,
 } from './types';
@@ -56,6 +57,42 @@ const F1_2022_TEAMS = [
   { name: 'Aston Martin', tier: 'f1' as DriverTier, budget: 145000000 },
   { name: 'AlphaTauri', tier: 'f1' as DriverTier, budget: 145000000 },
   { name: 'Williams', tier: 'f1' as DriverTier, budget: 145000000 },
+];
+
+const F1_2023_DRIVERS = [
+  { name: 'Max Verstappen', number: 1, nationality: 'Países Bajos', tier: 'f1' as DriverTier, team: 'Red Bull Racing' },
+  { name: 'Sergio Pérez', number: 11, nationality: 'México', tier: 'f1' as DriverTier, team: 'Red Bull Racing' },
+  { name: 'Charles Leclerc', number: 16, nationality: 'Mónaco', tier: 'f1' as DriverTier, team: 'Ferrari' },
+  { name: 'Carlos Sainz', number: 55, nationality: 'España', tier: 'f1' as DriverTier, team: 'Ferrari' },
+  { name: 'Lewis Hamilton', number: 44, nationality: 'Reino Unido', tier: 'f1' as DriverTier, team: 'Mercedes' },
+  { name: 'George Russell', number: 63, nationality: 'Reino Unido', tier: 'f1' as DriverTier, team: 'Mercedes' },
+  { name: 'Lando Norris', number: 4, nationality: 'Reino Unido', tier: 'f1' as DriverTier, team: 'McLaren' },
+  { name: 'Oscar Piastri', number: 81, nationality: 'Australia', tier: 'f1' as DriverTier, team: 'McLaren' },
+  { name: 'Fernando Alonso', number: 14, nationality: 'España', tier: 'f1' as DriverTier, team: 'Aston Martin' },
+  { name: 'Lance Stroll', number: 18, nationality: 'Canadá', tier: 'f1' as DriverTier, team: 'Aston Martin' },
+  { name: 'Esteban Ocon', number: 31, nationality: 'Francia', tier: 'f1' as DriverTier, team: 'Alpine' },
+  { name: 'Pierre Gasly', number: 10, nationality: 'Francia', tier: 'f1' as DriverTier, team: 'Alpine' },
+  { name: 'Valtteri Bottas', number: 77, nationality: 'Finlandia', tier: 'f1' as DriverTier, team: 'Alfa Romeo' },
+  { name: 'Guanyu Zhou', number: 24, nationality: 'China', tier: 'f1' as DriverTier, team: 'Alfa Romeo' },
+  { name: 'Alexander Albon', number: 23, nationality: 'Tailandia', tier: 'f1' as DriverTier, team: 'Williams' },
+  { name: 'Daniel Ricciardo', number: 3, nationality: 'Australia', tier: 'f1' as DriverTier, team: 'Williams' },
+  { name: 'Kevin Magnussen', number: 20, nationality: 'Dinamarca', tier: 'f1' as DriverTier, team: 'Haas' },
+  { name: 'Nico Hülkenberg', number: 27, nationality: 'Alemania', tier: 'f1' as DriverTier, team: 'Haas' },
+  { name: 'Yuki Tsunoda', number: 22, nationality: 'Japón', tier: 'f1' as DriverTier, team: 'AlphaTauri' },
+  { name: 'Jules Bianchi', number: 9, nationality: 'Italia', tier: 'f1' as DriverTier, team: 'AlphaTauri' },
+];
+
+const F1_2023_TEAMS = [
+  { name: 'Red Bull Racing', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Ferrari', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Mercedes', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'McLaren', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Aston Martin', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Alpine', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Alfa Romeo', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Williams', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'Haas', tier: 'f1' as DriverTier, budget: 145000000 },
+  { name: 'AlphaTauri', tier: 'f1' as DriverTier, budget: 145000000 },
 ];
 
 const AI_FIRST_NAMES = ['Carlos', 'Lewis', 'Max', 'Charles', 'Lando', 'Fernando', 'Valtteri', 'Daniel', 'Esteban', 'Pierre', 'Yuki', 'Kimi', 'Sebastian', 'Romain', 'Nico', 'Jenson', 'Mark', 'Felipe', 'Daniel', 'Robert'];
@@ -464,15 +501,20 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     set((s) => ({ settings: s.settings.map((st) => (st.modeId === modeId ? { ...st, ...patch } : st)) }));
   },
 
-  // ---------- F1 2022 ----------
+  // ---------- F1 2022 / F1 2023 ----------
   generateF12022Grid: (modeId: string, seasonName?: string) => {
     const state = get();
+    const mode = state.modes.find((m) => m.id === modeId);
+    const game: CareerGame = mode?.game ?? 'f1-2022';
+    const year = game === 'f1-2023' ? 2023 : 2022;
+    const drivers = game === 'f1-2023' ? F1_2023_DRIVERS : F1_2022_DRIVERS;
+    const teams = game === 'f1-2023' ? F1_2023_TEAMS : F1_2022_TEAMS;
     const existingTeams = state.teams.filter((t) => t.modeId === modeId);
     if (existingTeams.length > 0) return;
 
     // Crear equipos
     const teamMap: Record<string, string> = {};
-    F1_2022_TEAMS.forEach((t) => {
+    teams.forEach((t) => {
       const team = get().createTeam({
         modeId,
         name: t.name,
@@ -484,7 +526,7 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     });
 
     // Crear pilotos y asignarlos a equipos
-    F1_2022_DRIVERS.forEach((d, i) => {
+    drivers.forEach((d, i) => {
       const teamId = teamMap[d.team];
       const isDriver1 = i % 2 === 0;
       const driver = get().createDriver({
@@ -532,9 +574,9 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     // Crear temporada
     get().createSeason({
       modeId,
-      year: 2022,
+      year,
       tier: 'f1',
-      name: seasonName?.trim() || 'Temporada 2022',
+      name: seasonName?.trim() || `Temporada ${year}`,
       isActive: true,
     });
 

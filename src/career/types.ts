@@ -1,5 +1,6 @@
 export type CareerStatus = 'active' | 'retired' | 'free_agent';
 export type DriverTier = 'f1' | 'f2';
+export type CareerGame = 'f1-2022' | 'f1-2023';
 export type ContractStatus = 'active' | 'expired' | 'terminated';
 export type RaceStatus = 'scheduled' | 'practice' | 'qualifying' | 'race' | 'finished';
 export type TeamRole = 'driver' | 'reserve' | 'test';
@@ -10,6 +11,7 @@ export interface CareerMode {
   id: string;
   name: string;
   tier: DriverTier;
+  game?: CareerGame;
   type: CareerModeType;
   isActive: boolean;
   maxDrivers: number;
