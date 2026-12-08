@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot, Flag } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 import { useStore } from '../store';
@@ -8,32 +8,21 @@ import Modal from '../components/Modal';
 export default function CareerHome() {
   const { id: mode } = useParams();
   const nav = useNavigate();
-  const [searchParams] = useSearchParams();
-  const groupId = searchParams.get('group') ?? undefined;
   const modes = useCareerStore((s) => s.modes);
   const drivers = useCareerStore((s) => s.drivers);
   const teams = useCareerStore((s) => s.teams);
   const seasons = useCareerStore((s) => s.seasons);
   const activeModeId = useCareerStore((s) => s.activeModeId);
   const switchMode = useCareerStore((s) => s.switchMode);
-  const createMode = useCareerStore((s) => s.createMode);
   const deleteMode = useCareerStore((s) => s.deleteMode);
   const generateAIDriversForMode = useCareerStore((s) => s.generateAIDriversForMode);
   const generateF12022Grid = useCareerStore((s) => s.generateF12022Grid);
   const currentUser = useStore((s) => s.currentUser);
   const groups = useStore((s) => s.groups);
-  const users = useStore((s) => s.users);
 
   const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'settings'>('home');
-  const [open, setOpen] = useState(false);
-  const [mName, setMName] = useState('');
-  const [participants, setParticipants] = useState<string[]>([]);
   const [seasonOpen, setSeasonOpen] = useState(false);
   const [seasonName, setSeasonName] = useState('Temporada 2022');
-
-  const group = groups.find((g) => g.id === groupId);
-  const myGroupsHome = groups.filter((g) => g.members.some((m) => m.userId === currentUser?.id));
-  const myMemberIdsHome = group ? group.members.map((m) => m.userId) : myGroupsHome.flatMap((g) => g.members.map((m) => m.userId));
 
   const modeId = mode || activeModeId || '';
   const modeDrivers = drivers.filter((d: any) => d.modeId === modeId);
@@ -41,22 +30,6 @@ export default function CareerHome() {
   const modeSeasons = seasons.filter((s: any) => s.modeId === modeId);
   const myDrivers = modeDrivers.filter((d: any) => d.role === 'driver');
   const activeSeason = modeSeasons.find((s: any) => s.isActive);
-
-  const handleCreateMode = () => {
-    if (!mName.trim()) return;
-    createMode({
-      name: mName.trim(),
-      tier: 'f1',
-      type: 'career',
-      isActive: true,
-      maxDrivers: 20,
-      createdBy: 'user',
-      participants: participants.length > 0 ? participants : [currentUser?.id ?? ''],
-    });
-    setOpen(false);
-    setMName('');
-    setParticipants([]);
-  };
 
   const handleDeleteMode = (id: string) => {
     if (window.confirm('¿Eliminar este modo de carrera? Se borrarán todos sus datos.')) {
@@ -94,9 +67,6 @@ export default function CareerHome() {
             <button type="button" className="btn btn-secondary h-10 px-3.5!" onClick={exitToGroup} aria-label="Salir al grupo">
               <ArrowLeft size={18} /> Salir
             </button>
-            <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => setOpen(true)}>
-              <Plus size={16} /> Nuevo Modo
-            </button>
           </div>
         </div>
 
@@ -106,9 +76,6 @@ export default function CareerHome() {
               <Play size={28} />
             </div>
             <p className="text-sm text-zinc-500">No hay modos de carrera creados.</p>
-            <button type="button" className="btn btn-primary mt-4" onClick={() => setOpen(true)}>
-              Crear Primer Modo
-            </button>
           </div>
         )}
 
@@ -162,44 +129,6 @@ export default function CareerHome() {
             );
           })}
         </div>
-
-        <Modal open={open} onClose={() => setOpen(false)} title="Nuevo Modo de Carrera">
-          <div className="space-y-4">
-            <div>
-              <label className="label" htmlFor="mode-name">Nombre del Modo</label>
-              <input
-                id="mode-name"
-                className="input"
-                value={mName}
-                onChange={(e) => setMName(e.target.value)}
-                placeholder="Mi Carrera F1 2026"
-                maxLength={60}
-              />
-            </div>
-            <div>
-              <label className="label">Participantes</label>
-              {myMemberIdsHome.length === 0 && <p className="text-xs text-zinc-500">No se encontraron grupos para este usuario.</p>}
-              <div className="space-y-2">
-                {myMemberIdsHome.map((uid) => (
-                  <label key={uid} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 accent-amber-400"
-                      checked={participants.includes(uid)}
-                      onChange={(e) => setParticipants(e.target.checked ? [...participants, uid] : participants.filter((p) => p !== uid))}
-                    />
-                    {users.find((u) => u.id === uid)?.name ?? uid}
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <button type="button" className="btn btn-primary w-auto py-3 px-6" onClick={handleCreateMode} disabled={!mName.trim()}>
-                Crear Modo
-              </button>
-            </div>
-          </div>
-        </Modal>
       </div>
     );
   }
@@ -221,16 +150,6 @@ export default function CareerHome() {
             aria-label="Salir al grupo"
           >
             <ArrowLeft size={18} /> Salir
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary h-10 px-3.5!"
-            onClick={() => {
-              setMName('');
-              setOpen(true);
-            }}
-          >
-            <Plus size={16} /> Nuevo Modo
           </button>
           <button type="button" className="btn btn-primary h-10 px-3.5!" onClick={() => nav('/career/create-driver')}>
             <User size={18} /> Nuevo Piloto
