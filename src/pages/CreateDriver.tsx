@@ -11,6 +11,7 @@ export default function CreateDriver() {
   const nav = useNavigate();
   const createDriver = useCareerStore((s) => s.createDriver);
   const drivers = useCareerStore((s) => s.drivers);
+  const teams = useCareerStore((s) => s.teams);
   const activeModeId = useCareerStore((s) => s.activeModeId);
   const currentUser = useStore((s) => s.currentUser);
 
@@ -24,6 +25,7 @@ export default function CreateDriver() {
   const [backstory, setBackstory] = useState('');
   const [strength, setStrength] = useState('');
   const [weakness, setWeakness] = useState('');
+  const [startTeamId, setStartTeamId] = useState('');
 
   const handleCreateDriver = () => {
     if (!name.trim() || !number.trim()) return;
@@ -44,6 +46,8 @@ export default function CreateDriver() {
       number: parseInt(number, 10),
       tier,
       status: 'active',
+      teamId: startTeamId || undefined,
+      startTeamId: startTeamId || undefined,
       role: 'driver',
       isAI: false,
       skillLevel: 80,
@@ -191,7 +195,28 @@ export default function CreateDriver() {
           <h2 className="section-title">Equipo Inicial</h2>
           <p className="text-sm text-zinc-500">Selecciona el equipo donde empezarás tu carrera.</p>
           <div className="space-y-3">
-            <p className="text-xs text-zinc-500">Crea equipos primero en la pestaña Equipos.</p>
+            {teams
+              .filter((t) => t.modeId === (activeModeId || ''))
+              .map((t) => (
+                <div key={t.id} className="card flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-zinc-100">{t.name}</p>
+                    <p className="text-xs text-zinc-500">{t.tier.toUpperCase()} · Presupuesto: {(t.currentBudget / 1000000).toFixed(0)}M</p>
+                  </div>
+                  <button type="button" className="btn btn-secondary px-4" onClick={() => setStartTeamId(t.id)}>
+                    {startTeamId === t.id ? 'Seleccionado' : 'Empezar aquí'}
+                  </button>
+                </div>
+              ))}
+            <div className="card flex items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-zinc-100">Independiente / Karting</p>
+                <p className="text-xs text-zinc-500">Sin equipo en la parrilla principal</p>
+              </div>
+              <button type="button" className="btn btn-secondary px-4" onClick={() => setStartTeamId('')}>
+                {startTeamId === '' ? 'Seleccionado' : 'Empezar aquí'}
+              </button>
+            </div>
           </div>
           <div className="flex justify-between">
             <button type="button" className="btn btn-ghost" onClick={() => setStep('info')}><ChevronLeft size={16} /> Atrás</button>

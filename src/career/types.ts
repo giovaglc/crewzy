@@ -31,6 +31,8 @@ export interface CareerDriver {
   tier: DriverTier;
   status: CareerStatus;
   teamId?: string;
+  startTeamId?: string;
+  originTeamId?: string;
   role: TeamRole;
   createdAt: number;
   avatar?: string;
