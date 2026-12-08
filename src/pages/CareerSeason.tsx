@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useCareerStore } from '../career/store';
-import { ChevronRight, ArrowRight, ArrowLeft } from 'lucide-react';
+import { ChevronRight, ArrowRight, ArrowLeft, Flag } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 
 export default function CareerSeason() {
@@ -9,6 +9,7 @@ export default function CareerSeason() {
   const nav = useNavigate();
   const season = useCareerStore((s) => s.seasons.find((s: any) => s.id === id));
   const races = useCareerStore((s) => s.races.filter((r: any) => r.seasonId === id));
+  const evaluateSeasonAndSign = useCareerStore((s) => s.evaluateSeasonAndSign);
 
   if (!season) {
     return <div className="py-10 text-center text-sm text-zinc-500">Temporada no encontrada.</div>;
@@ -43,6 +44,10 @@ export default function CareerSeason() {
           </button>
         ))}
       </div>
+
+      <button type="button" className="btn btn-secondary w-full" onClick={() => evaluateSeasonAndSign(season.id, season.id)}>
+        <Flag size={16} /> Evaluar temporada y fichar
+      </button>
 
       {tab === 'calendar' && (
         <div className="space-y-4">
