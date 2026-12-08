@@ -398,6 +398,40 @@ export const useCareerStore = create<CareerAppState & CareerActions>((set, get) 
     });
   },
 
+  // Evaluación de temporada: si el piloto contratado no sumó puntos, la escudería ficha un agente libre
+  evaluateSeasonAndSign: (modeId: string, seasonId: string) => {
+    const state = get();
+    const season = state.seasons.find((s) => s.id === seasonId);
+    if (!season) return;
+
+    const finishedRaces = state.races.filter((r) => r.modeId === modeId && r.seasonId === seasonId && r.status === 'finished');
+    if (finishedRaces.length === 0) return;
+
+    const pointsByDriver: Record<string, number> = {};
+    finishedRaces.forEach((r) => {
+      (r.results ?? []).forEach((res) => {
+        if (res.status === 'finished') {
+          pointsByDriver[res.driverId] = (pointsByDriver[res.driverId] ?? 0) + res.points;
+        }
+      });
+    });
+
+    const contracts = state.contracts.filter((c) => c.modeId === modeId && c.seasonId === seasonId && c.status === 'active');
+    contracts.forEach((c) => {
+      const driver = state.drivers.find((d) => d.id === c.driverId);
+      const team = state.teams.find((t) => t.id === c.teamId);
+      if (!driver || !team) return;
+      const pts = pointsByDriver[driver.id] ?? 0;
+      if (pts >= 8) return; // El piloto rindió decentemente -> no se toca nada
+
+      const freeAgents = state.drivers.filter((d) => d.modeId === modeId && d.isAI && !d.teamId && d.status === 'free_agent');
+      const worst = freeAgents.reduce((a, b) => ((a.skillLevel ?? 0) < (b.skillLevel ?? 0) ? a : b), freeAgents[0]);
+      if (!worst) return;
+
+      get().signFreeAgent(team.id, worst.id, seasonId, Math.min(Math.round((worst.skillLevel ?? 80) * 100000), team.currentBudget));
+    });
+  },
+
   // ---------- SALARIES ----------
   paySalary: (driverId, seasonId, amount) => {
     const state = get();

@@ -214,6 +214,9 @@ export interface CareerActions {
   // AI vacancy fill
   fillTeamVacancy: (teamId: string, seasonId: string) => void;
 
+  // Season evaluation: fichajes según el rendimiento del piloto en la temporada
+  evaluateSeasonAndSign: (modeId: string, seasonId: string) => void;
+
   // Sign a free agent into a team (user-driven hiring)
   signFreeAgent: (teamId: string, driverId: string, seasonId: string, salary: number) => void;
 
