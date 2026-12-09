@@ -1,18 +1,30 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCareerStore } from '../career/store';
-import { RefreshCw, ArrowLeft, Handshake } from 'lucide-react';
+import { RefreshCw, ArrowLeft, Handshake, ArrowRightLeft } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import Modal from '../components/Modal';
 
 export default function CareerMarket() {
   const drivers = useCareerStore((s) => s.drivers);
   const teams = useCareerStore((s) => s.teams);
   const contracts = useCareerStore((s) => s.contracts);
   const signFreeAgent = useCareerStore((s) => s.signFreeAgent);
+  const transferDriver = useCareerStore((s) => s.transferDriver);
   const nav = useNavigate();
 
   const freeAgents = drivers.filter((d: any) => d.status === 'free_agent' || (d.isAI && !d.teamId));
   const [tab, setTab] = useState<'market' | 'contracts'>('market');
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferContractId, setTransferContractId] = useState<string | null>(null);
+
+  const transferContract = contracts.find((c: any) => c.id === transferContractId) || null;
+
+  const vacantTeams = (modeId: string) =>
+    teams
+      .filter((t: any) => t.modeId === modeId)
+      .filter((t: any) => !t.driver1Id || !t.driver2Id)
+      .filter((t: any) => t.id !== transferContract?.teamId);
 
   const handleSign = (driver: any) => {
     const modeTeams = teams.filter((t: any) => t.modeId === driver.modeId);
@@ -110,6 +122,16 @@ export default function CareerMarket() {
                   </div>
                   <div className="flex items-center gap-2 text-xs text-zinc-500">
                     <span>{c.status}</span>
+                    <button
+                      type="button"
+                      className="btn btn-secondary px-3 py-1.5 text-xs"
+                      onClick={() => {
+                        setTransferContractId(c.id);
+                        setTransferOpen(true);
+                      }}
+                    >
+                      <ArrowRightLeft size={14} /> Traspasar
+                    </button>
                   </div>
                 </div>
               );
@@ -117,6 +139,44 @@ export default function CareerMarket() {
           </div>
         </div>
       )}
+
+      <Modal open={transferOpen} onClose={() => setTransferOpen(false)} title="Traspasar Piloto">
+        {transferContract && (
+          <div className="space-y-4">
+            <p className="text-sm text-zinc-400">
+              Traspasar a <span className="text-zinc-100 font-semibold">{transferContract ? drivers.find((d: any) => d.id === transferContract.driverId)?.name : ''}</span> del equipo{' '}
+              {teams.find((t: any) => t.id === transferContract.teamId)?.name}.
+            </p>
+            {vacantTeams(transferContract.modeId).length === 0 && (
+              <p className="text-sm text-zinc-500">No hay plazas vacantes en el mercado para traspasar.</p>
+            )}
+            <div className="space-y-2">
+              {vacantTeams(transferContract.modeId).map((t: any) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className="card flex w-full items-center justify-between gap-3 p-4 text-left"
+                  onClick={() => {
+                    transferDriver(transferContract.driverId, transferContract.teamId, t.id, transferContract.seasonId);
+                    setTransferOpen(false);
+                  }}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-zinc-100">{t.name}</p>
+                    <p className="text-xs text-zinc-500">Presupuesto: ${t.currentBudget.toLocaleString('es-ES')}</p>
+                  </div>
+                  <ArrowRightLeft size={16} className="shrink-0 text-zinc-500" />
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-end">
+              <button type="button" className="btn btn-secondary w-auto py-3 px-6" onClick={() => setTransferOpen(false)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
