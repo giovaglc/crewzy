@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Plus, Trophy, User, Briefcase, ArrowRight, ArrowLeft, Play, Trash2, Bot, Flag } from 'lucide-react';
 import { useCareerStore } from '../career/store';
 import { useStore } from '../store';
@@ -22,6 +22,11 @@ export default function CareerHome() {
   const currentUser = useStore((s) => s.currentUser);
   const groups = useStore((s) => s.groups);
   const users = useStore((s) => s.users);
+  const [searchParams] = useSearchParams();
+  const groupId = searchParams.get('group') ?? undefined;
+  const group = groups.find((g) => g.id === groupId);
+  const myGroups = groups.filter((g) => g.members.some((m) => m.userId === currentUser?.id));
+  const myMemberIds = group ? group.members.map((m) => m.userId) : myGroups.flatMap((g) => g.members.map((m) => m.userId));
 
   const [tab, setTab] = useState<'home' | 'drivers' | 'seasons' | 'settings'>('home');
   const [seasonOpen, setSeasonOpen] = useState(false);
@@ -185,25 +190,19 @@ export default function CareerHome() {
           </div>
           <div>
             <label className="label">Participantes</label>
-            {groups.filter((g: any) => g.members.some((m: any) => m.userId === currentUser?.id)).length === 0 && (
-              <p className="text-xs text-zinc-500">No se encontraron grupos para este usuario.</p>
-            )}
+            {myMemberIds.length === 0 && <p className="text-xs text-zinc-500">No se encontraron grupos para este usuario.</p>}
             <div className="space-y-2">
-              {groups
-                .filter((g: any) => g.members.some((m: any) => m.userId === currentUser?.id))
-                .flatMap((g: any) => g.members.map((m: any) => m.userId))
-                .filter((uid: string, i: number, arr: string[]) => arr.indexOf(uid) === i)
-                .map((uid: string) => (
-                  <label key={uid} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 accent-amber-400"
-                      checked={participants.includes(uid)}
-                      onChange={(e) => setParticipants(e.target.checked ? [...participants, uid] : participants.filter((p) => p !== uid))}
-                    />
-                    {users.find((u: any) => u.id === uid)?.name ?? uid}
-                  </label>
-                ))}
+              {myMemberIds.map((uid) => (
+                <label key={uid} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-amber-400"
+                    checked={participants.includes(uid)}
+                    onChange={(e) => setParticipants(e.target.checked ? [...participants, uid] : participants.filter((p) => p !== uid))}
+                  />
+                  {users.find((u) => u.id === uid)?.name ?? uid}
+                </label>
+              ))}
             </div>
           </div>
           <div className="flex justify-end">
