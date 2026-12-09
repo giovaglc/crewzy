@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useStore } from './store';
 import { hasSupabase } from './config';
 import Layout from './components/Layout';
+import ErrorBoundary from './components/ErrorBoundary';
 import Onboarding from './pages/Onboarding';
 import Auth from './pages/Auth';
 import Birthday from './pages/Birthday';
@@ -93,37 +94,39 @@ export default function App() {
   }
 
   return (
-    <Suspense fallback={<Splash />}>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/groups/:id" element={<GroupDetail />} />
-          <Route path="/plans/:id" element={<PlanDetail />} />
-          <Route path="/championships/:id" element={<ChampionshipDetail />} />
-          <Route path="/groups/:id/bets" element={<Bets />} />
-          <Route path="/bets/:id" element={<BetDetail />} />
-          <Route path="/meetups/:id" element={<MeetupDetail />} />
-          <Route path="/career" element={<CareerHome />} />
-          <Route path="/career/modes" element={<CareerModes />} />
-          <Route path="/career/mode/:id" element={<CareerHome />} />
-          <Route path="/career/settings" element={<CareerSettings />} />
-          <Route path="/career/create-driver" element={<CreateDriver />} />
-          <Route path="/career/driver/:id" element={<CareerDriver />} />
-          <Route path="/career/seasons" element={<CareerSeasons />} />
-          <Route path="/career/season/:id" element={<CareerSeason />} />
-          <Route path="/career/race/create" element={<CreateRace />} />
-          <Route path="/career/race/:id" element={<CareerRace />} />
-          <Route path="/career/teams" element={<CareerTeams />} />
-          <Route path="/career/market" element={<CareerMarket />} />
-          <Route path="/career/news" element={<CareerNews />} />
-          <Route path="/career/modes" element={<CareerModes />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/legal" element={<Legal />} />
-          <Route path="/birthday" element={<Birthday />} />
-          <Route path="*" element={<Navigate to="/" />} />
-        </Route>
-      </Routes>
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={<Splash />}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/groups/:id" element={<GroupDetail />} />
+            <Route path="/plans/:id" element={<PlanDetail />} />
+            <Route path="/championships/:id" element={<ChampionshipDetail />} />
+            <Route path="/groups/:id/bets" element={<Bets />} />
+            <Route path="/bets/:id" element={<BetDetail />} />
+            <Route path="/meetups/:id" element={<MeetupDetail />} />
+            <Route path="/career" element={<CareerHome />} />
+            <Route path="/career/modes" element={<CareerModes />} />
+            <Route path="/career/mode/:id" element={<CareerHome />} />
+            <Route path="/career/settings" element={<CareerSettings />} />
+            <Route path="/career/create-driver" element={<CreateDriver />} />
+            <Route path="/career/driver/:id" element={<CareerDriver />} />
+            <Route path="/career/seasons" element={<CareerSeasons />} />
+            <Route path="/career/season/:id" element={<CareerSeason />} />
+            <Route path="/career/race/create" element={<CreateRace />} />
+            <Route path="/career/race/:id" element={<CareerRace />} />
+            <Route path="/career/teams" element={<CareerTeams />} />
+            <Route path="/career/market" element={<CareerMarket />} />
+            <Route path="/career/news" element={<CareerNews />} />
+            <Route path="/career/modes" element={<CareerModes />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/legal" element={<Legal />} />
+            <Route path="/birthday" element={<Birthday />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

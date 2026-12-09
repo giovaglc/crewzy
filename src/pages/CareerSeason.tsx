@@ -11,11 +11,11 @@ export default function CareerSeason() {
   const races = useCareerStore((s) => s.races.filter((r: any) => r.seasonId === id));
   const evaluateSeasonAndSign = useCareerStore((s) => s.evaluateSeasonAndSign);
 
+  const [tab, setTab] = useState<'calendar' | 'results'>('calendar');
+
   if (!season) {
     return <div className="py-10 text-center text-sm text-zinc-500">Temporada no encontrada.</div>;
   }
-
-  const [tab, setTab] = useState<'calendar' | 'results'>('calendar');
 
   return (
     <div className="space-y-6">
